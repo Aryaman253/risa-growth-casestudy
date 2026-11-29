@@ -61,7 +61,7 @@ export function TaskBoard({ tasks, campaigns, today }: { tasks: TaskView[]; camp
           ))}
         </select>
       </div>
-      <div className="grid gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
         {COLS.map((col) => {
           const items = shown.filter((t) => t.status === col.k);
           return (

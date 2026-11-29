@@ -62,7 +62,7 @@ export default async function CampaignDetail({ params, searchParams }: { params:
         <Kpi label={post ? "₹ / attendee" : "₹ / confirmed"} value={inr(post ? c.cost_per_attendee : c.cost_per_confirmed)} sub={x ? `${x.cost_index?.toFixed(2)}× portfolio` : ""} tone={x?.verdict === "stop" ? "bad" : x?.verdict === "scale" ? "good" : "neutral"} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card
           title={
             <span className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export default async function CampaignDetail({ params, searchParams }: { params:
         <CampaignDailyChart data={series} />
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Marketing ledger & platform counts" subtitle="Edits here change every metric, chart and copilot answer" className="lg:col-span-2">
           {mode === "database" ? <DailyEditor campaignId={id} rows={rows} defaultDate={asOf} /> : <p className="text-sm text-muted">Connect the database to edit.</p>}
         </Card>

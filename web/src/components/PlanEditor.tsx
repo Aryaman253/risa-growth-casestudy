@@ -58,7 +58,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {(["base", "stretch"] as const).map((sc) => {
           const r = res[sc];
           return (
@@ -171,10 +171,11 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
         </div>
       ))}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-2">
           <h3 className="mb-2 text-sm font-semibold">Two-day programme (concerts are one part of it)</h3>
-          <table className="w-full text-xs">
+          <div className="scroll-thin overflow-x-auto">
+          <table className="w-full min-w-[560px] text-xs">
             <thead className="text-left text-muted">
               <tr>
                 <th className="py-1">Event</th>
@@ -198,6 +199,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
               ))}
             </tbody>
           </table>
+          </div>
         </div>
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
           <h3 className="mb-1 text-sm font-semibold">Entry layout</h3>
@@ -222,7 +224,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
           <h3 className="mb-2 text-sm font-semibold">₹10L marketing allocation (base)</h3>
           <table className="w-full text-xs">

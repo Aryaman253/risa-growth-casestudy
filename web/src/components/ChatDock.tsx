@@ -21,7 +21,8 @@ export function ChatDock({ who, title, subtitle, children }: { who: "cora" | "cu
         aria-label={title}
         aria-hidden={!open}
         className={clsx(
-          "fixed bottom-24 right-4 z-50 flex h-[min(640px,calc(100vh-8rem))] w-[min(430px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl transition-all duration-300 ease-out sm:right-6",
+          // phones: near-full-screen bottom sheet above the island; larger screens: floating panel
+          "fixed inset-x-2 bottom-[4.75rem] top-16 z-50 flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl transition-all duration-300 ease-out md:inset-x-auto md:bottom-24 md:right-6 md:top-auto md:h-[min(640px,calc(100vh-8rem))] md:w-[430px]",
           open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-8 opacity-0",
         )}
       >
@@ -43,16 +44,21 @@ export function ChatDock({ who, title, subtitle, children }: { who: "cora" | "cu
           setOpen(!open);
           setSeen(true);
         }}
-        className="group fixed bottom-5 right-4 z-50 sm:right-6"
+        className="group fixed bottom-3 right-3 z-50 md:bottom-5 md:right-6"
         aria-label={open ? `Close ${title}` : `Open ${title}`}
         title={open ? "Close" : `Chat with ${title}`}
       >
         <span className="relative block">
           {!seen && <span className={clsx("mascot-ping absolute inset-0 rounded-full", ring)} />}
           <span className="mascot-bob relative block rounded-full shadow-lg ring-4 ring-white transition-transform group-hover:scale-110">
-            <Face size={60} />
+            <span className="md:hidden">
+              <Face size={52} />
+            </span>
+            <span className="hidden md:block">
+              <Face size={60} />
+            </span>
           </span>
-          <span className="pointer-events-none absolute -top-8 right-0 whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow transition-opacity group-hover:opacity-100">
+          <span className="pointer-events-none absolute -top-8 right-0 hidden whitespace-nowrap md:block rounded-full bg-ink px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow transition-opacity group-hover:opacity-100">
             {open ? "Close" : `Ask ${title}`}
           </span>
         </span>

@@ -26,7 +26,7 @@ export default async function MyPass() {
           <b>Verification pending.</b> Your college email ({String(u.college_email)}) isn&apos;t on an academic domain, so the team will review your college ID manually (usually 24–48 hours). Your QR pass appears once verified.
         </div>
       )}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {a.passes.map((p) => {
           const k = KIND[String(p.kind)] ?? KIND.day_entry;
           return (

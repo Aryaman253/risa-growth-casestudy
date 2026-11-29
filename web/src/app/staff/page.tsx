@@ -53,7 +53,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="What matters right now" subtitle="Generated from the same engine the copilot uses" className="lg:col-span-1">
           <ul className="space-y-2 text-sm">
             {d.headline.map((h) => (
@@ -75,7 +75,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             {d.funnel.map((f, i) => {
               const max = d.funnel[0].count || 1;
               return (
-                <div key={f.stage} className="grid grid-cols-[180px_1fr_110px] items-center gap-3 text-sm">
+                <div key={f.stage} className="grid grid-cols-[104px_1fr_64px] items-center gap-2 sm:grid-cols-[180px_1fr_110px] sm:gap-3 text-sm">
                   <div className="text-slate-600">{f.stage}</div>
                   <div className="h-6 rounded bg-slate-100">
                     <div className="flex h-6 items-center rounded bg-indigo-500/80 px-2 text-xs font-medium text-white" style={{ width: `${Math.max(4, (f.count / max) * 100)}%` }}>
@@ -96,7 +96,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Cumulative funnel vs registration goal" className="lg:col-span-2">
           <CumulativeChart data={s.daily} goal={g?.registration_goal} eventDate={istDate(s.event.event_starts_at)} />
         </Card>
@@ -123,7 +123,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Daily spend & new registrants" className="lg:col-span-2">
           <DailySpendChart data={s.daily} />
         </Card>

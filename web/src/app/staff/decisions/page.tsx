@@ -27,7 +27,7 @@ export default async function DecisionsPage({ searchParams }: { searchParams: Pr
         title="Decision board"
         description={`Scale / keep / fix / stop for each campaign as of ${asOf}, using ${s.phase === "post-event" ? "cost per verified attendee" : "cost per confirmed registrant"} vs the portfolio and an impact-weighted bottleneck. Every verdict shows its evidence; thresholds are fixed and listed below.`}
       />
-      <div className="grid gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
         {COLUMNS.map((col) => {
           const items = d.campaigns.filter((c) => c.verdict === col.v);
           return (
@@ -74,7 +74,7 @@ export default async function DecisionsPage({ searchParams }: { searchParams: Pr
         })}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Budget reallocation what-if" subtitle="Directional estimate using the same costs as the board" className="lg:col-span-2">
           <Simulator snapshot={s} defaultFrom={worst?.campaign_id} defaultTo={best?.campaign_id} />
         </Card>

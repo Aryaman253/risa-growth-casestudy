@@ -18,7 +18,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-5">
       <PageHeader title="Data & audit" description="Setup, controlled data changes for testing, metric definitions and an audit trail of every write." />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Database">
           <SetupPanel configured={st.configured} initialized={st.initialized} />
           {st.seededAt && <p className="mt-2 text-xs text-muted">Last loaded from source: {new Date(st.seededAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>}
@@ -63,7 +63,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
           <RegStatusForm defaultDate={asOf} />
         </Card>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="Metric definitions" subtitle="Used identically by the dashboard and the copilot">
           <dl className="space-y-2 text-xs">
             {Object.entries(METRIC_DEFINITIONS).map(([k, v]) => (

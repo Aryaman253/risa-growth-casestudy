@@ -57,7 +57,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
         <Kpi label="Open pipeline" value={inr(T.open_pipeline, { compact: true })} sub={`weighted ${inr(T.weighted_pipeline, { compact: true })} · win rate ${pct(T.win_rate)}`} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="What matters right now" subtitle="From the same engine Cora uses">
           <ul className="space-y-2 text-sm">
             {g?.confirmed_partnerships_goal && (
@@ -85,7 +85,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
         <Card title="Brand funnel" subtitle="Distinct brands at each step (as of date)" className="lg:col-span-2">
           <div className="space-y-2">
             {s.funnel.map((f, i) => (
-              <div key={f.stage} className="grid grid-cols-[180px_1fr_90px] items-center gap-3 text-sm">
+              <div key={f.stage} className="grid grid-cols-[104px_1fr_48px] items-center gap-2 sm:grid-cols-[180px_1fr_90px] sm:gap-3 text-sm">
                 <div className="text-slate-600">{f.stage}</div>
                 <div className="h-6 rounded bg-slate-100">
                   <div className="flex h-6 items-center rounded bg-emerald-500/80 px-2 text-xs font-medium text-white" style={{ width: `${Math.max(4, (f.count / max) * 100)}%` }}>
@@ -168,7 +168,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
         </div>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Weekly activity & confirmed value" className="lg:col-span-2">
           <SponsorWeeklyChart data={s.weekly} />
         </Card>
@@ -199,7 +199,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Sponsor ↔ attendee activations" subtitle="Confirmed sponsors funding attendee campaigns (association, not proven uplift)">
           {s.activations.length ? (
             <ul className="space-y-2 text-sm">

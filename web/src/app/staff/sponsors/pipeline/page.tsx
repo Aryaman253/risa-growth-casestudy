@@ -24,7 +24,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
         }
       />
       {mode !== "database" && <Note tone="warn">Read-only mode: connect the database to update opportunities.</Note>}
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <Card title="Open pipeline">
           <div className="text-2xl font-semibold">{inr(s.totals.open_pipeline, { compact: true })}</div>
           <div className="text-xs text-muted">weighted {inr(s.totals.weighted_pipeline, { compact: true })}</div>

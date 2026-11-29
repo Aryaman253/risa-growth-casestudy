@@ -10,7 +10,7 @@ export default async function Profile() {
   const u = a.user;
   const badge = u.verification === "verified" ? "bg-emerald-50 text-emerald-700" : u.verification === "pending" ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600";
   return (
-    <div className="grid gap-5 md:grid-cols-[1fr_1.2fr]">
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.2fr]">
       <div className="rounded-2xl border border-slate-200 p-5 text-sm">
         <div className="text-lg font-semibold">{String(u.name)}</div>
         <div className="text-slate-500">{String(u.email)}</div>

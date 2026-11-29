@@ -3,10 +3,11 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
-import { BarChart3, ClipboardList, Database, Gauge, Handshake, Home, KanbanSquare, LogOut, Map, Megaphone } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { BarChart3, CalendarDays, ClipboardList, Database, Gauge, Handshake, Home, KanbanSquare, LogOut, Map, Megaphone, Menu, Users, X } from "lucide-react";
 import { CoraChat } from "./Copilot";
 import { ChatDock } from "./ChatDock";
+import { BottomIsland, type IslandItem } from "./BottomIsland";
 
 const NAV = [
   { href: "/staff", label: "Overview", icon: Gauge, group: "Attendees" },
@@ -19,6 +20,24 @@ const NAV = [
   { href: "/staff/data", label: "Data & Audit", icon: Database, group: "Team" },
 ];
 
+type Track = "attendees" | "sponsors";
+/** Pages shown in the mobile bottom island for each track. */
+const ISLAND: Record<Track, IslandItem[]> = {
+  attendees: [
+    { href: "/staff", label: "Overview", icon: Gauge, exact: true },
+    { href: "/staff/campaigns", label: "Campaigns", icon: Megaphone },
+    { href: "/staff/decisions", label: "Decide", icon: BarChart3 },
+    { href: "/staff/plan", label: "Plan", icon: Map },
+    { href: "/staff/tasks", label: "Tasks", icon: ClipboardList },
+  ],
+  sponsors: [
+    { href: "/staff/sponsors", label: "Overview", icon: Handshake, exact: true },
+    { href: "/staff/sponsors/pipeline", label: "Pipeline", icon: KanbanSquare },
+    { href: "/staff/tasks", label: "Tasks", icon: ClipboardList },
+  ],
+};
+const TRACK_HOME: Record<Track, string> = { attendees: "/staff", sponsors: "/staff/sponsors" };
+
 const PRESETS = [
   { label: "Launch", date: "2025-01-31" },
   { label: "Mid", date: "2025-03-01" },
@@ -27,12 +46,38 @@ const PRESETS = [
   { label: "Final", date: "2025-04-20" },
 ];
 
+function pageTitle(pathname: string) {
+  const exact = NAV.find((n) => n.href === pathname);
+  if (exact) return exact.label;
+  if (pathname.startsWith("/staff/campaigns/")) return "Campaign";
+  return NAV.filter((n) => pathname.startsWith(n.href)).sort((a, b) => b.href.length - a.href.length)[0]?.label ?? "Growth Center";
+}
+
 export function Shell({ children, mode, user }: { children: ReactNode; mode: string; user: { name: string; email: string } }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
   const asOf = params.get("asOf") ?? "2025-04-20";
   const showAsOf = !pathname.startsWith("/staff/plan");
+  const [drawer, setDrawer] = useState(false);
+
+  // Track: decided by the page; shared pages (tasks, data, plan) keep the last track used.
+  const pageTrack: Track | null = pathname.startsWith("/staff/sponsors") ? "sponsors" : ["/staff/tasks", "/staff/data", "/staff/plan"].some((p) => pathname.startsWith(p)) ? null : "attendees";
+  const [track, setTrack] = useState<Track>(pageTrack ?? "attendees");
+  useEffect(() => {
+    if (pageTrack) {
+      setTrack(pageTrack);
+      try {
+        localStorage.setItem("gc_track", pageTrack);
+      } catch {}
+    } else {
+      try {
+        const t = localStorage.getItem("gc_track");
+        if (t === "attendees" || t === "sponsors") setTrack(t);
+      } catch {}
+    }
+  }, [pageTrack]);
+  useEffect(() => setDrawer(false), [pathname]);
 
   const setAsOf = (d: string) => {
     const p = new URLSearchParams(params.toString());
@@ -45,25 +90,33 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
     router.push("/");
     router.refresh();
   };
+  const switchTrack = (t: Track) => {
+    setTrack(t);
+    try {
+      localStorage.setItem("gc_track", t);
+    } catch {}
+    router.push(withAsOf(TRACK_HOME[t]));
+  };
 
   return (
     <div className="flex min-h-screen">
+      {/* ---------- Desktop sidebar ---------- */}
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-line bg-panel md:flex">
         {/* h-14 matches the top bar so both header rows line up */}
         <Link href="/staff" className="flex h-14 shrink-0 flex-col justify-center border-b border-line px-4">
           <div className="text-sm font-bold leading-tight tracking-tight">CampusFest Growth Center</div>
           <div className="text-[11px] leading-tight text-muted">IIT Bombay · Attendees &amp; sponsorship</div>
         </Link>
-        <nav className="flex-1 space-y-0.5 p-2">
+        <nav className="flex-1 overflow-y-auto p-2">
           {NAV.map((n, i) => {
             const active = n.href === "/staff" || n.href === "/staff/sponsors" ? pathname === n.href : pathname.startsWith(n.href);
             const header = i === 0 || NAV[i - 1].group !== n.group;
             return (
               <div key={n.href}>
-              {header && <div className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{n.group}</div>}
-              <Link href={withAsOf(n.href)} className={clsx("flex items-center gap-2 rounded-lg px-3 py-2 text-sm", active ? "bg-indigo-50 font-medium text-indigo-700" : "text-slate-600 hover:bg-slate-50")}>
-                <n.icon size={16} /> {n.label}
-              </Link>
+                {header && <div className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{n.group}</div>}
+                <Link href={withAsOf(n.href)} className={clsx("flex items-center gap-2 rounded-lg px-3 py-2 text-sm", active ? "bg-indigo-50 font-medium text-indigo-700" : "text-slate-600 hover:bg-slate-50")}>
+                  <n.icon size={16} /> {n.label}
+                </Link>
               </div>
             );
           })}
@@ -85,14 +138,8 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 overflow-x-auto border-b border-line bg-panel/95 px-4 backdrop-blur">
-          <div className="flex items-center gap-1 md:hidden">
-            {NAV.map((n) => (
-              <Link key={n.href} href={withAsOf(n.href)} className="rounded p-1.5 text-slate-600 hover:bg-slate-100" title={n.label}>
-                <n.icon size={16} />
-              </Link>
-            ))}
-          </div>
+        {/* ---------- Desktop top bar ---------- */}
+        <header className="sticky top-0 z-20 hidden h-14 shrink-0 items-center gap-2 overflow-x-auto border-b border-line bg-panel/95 px-4 backdrop-blur md:flex">
           {showAsOf ? (
             <>
               <div className="flex shrink-0 items-center gap-2 text-xs">
@@ -111,11 +158,105 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
           ) : (
             <div className="text-xs text-muted">CampusFest 2027 plan · IIT Bombay · 10–11 April 2027</div>
           )}
-          <div className="ml-auto hidden shrink-0 text-xs text-muted sm:block">Ask Cora (bottom-right) about any number on this page</div>
+          <div className="ml-auto hidden shrink-0 text-xs text-muted lg:block">Ask Cora (bottom-right) about any number on this page</div>
         </header>
-        <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 pb-28 md:p-6 md:pb-28">{children}</main>
+
+        {/* ---------- Mobile top bar ---------- */}
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-panel/95 px-3 backdrop-blur md:hidden">
+          <button onClick={() => setDrawer(true)} className="rounded-lg p-2 text-slate-700 active:bg-slate-100" aria-label="Open menu">
+            <Menu size={20} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className={clsx("text-[10px] font-semibold uppercase tracking-wider", track === "sponsors" ? "text-emerald-600" : "text-indigo-600")}>{track === "sponsors" ? "Sponsorship" : "Attendees"}</div>
+            <div className="truncate text-sm font-semibold leading-tight">{pageTitle(pathname)}</div>
+          </div>
+          {showAsOf && (
+            <button onClick={() => setDrawer(true)} className="flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
+              <CalendarDays size={13} /> {new Date(`${asOf}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}
+            </button>
+          )}
+        </header>
+
+        <main className="mx-auto w-full max-w-[1400px] flex-1 p-3 pb-32 sm:p-4 md:p-6 md:pb-28">{children}</main>
       </div>
-      <ChatDock who="cora" title="Cora" subtitle="Staff growth copilot · grounded in live campaign data">
+
+      {/* ---------- Mobile drawer ---------- */}
+      <div className={clsx("fixed inset-0 z-[60] md:hidden", drawer ? "pointer-events-auto" : "pointer-events-none")}>
+        <div className={clsx("absolute inset-0 bg-slate-900/40 transition-opacity", drawer ? "opacity-100" : "opacity-0")} onClick={() => setDrawer(false)} />
+        <aside className={clsx("absolute left-0 top-0 flex h-full w-[86%] max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300", drawer ? "translate-x-0" : "-translate-x-full")}>
+          <div className="flex h-14 items-center justify-between border-b border-line px-4">
+            <div>
+              <div className="text-sm font-bold">CampusFest Growth Center</div>
+              <div className="text-[11px] text-muted">IIT Bombay</div>
+            </div>
+            <button onClick={() => setDrawer(false)} className="rounded-lg p-2 active:bg-slate-100" aria-label="Close menu">
+              <X size={18} />
+            </button>
+          </div>
+          <div className="flex-1 space-y-5 overflow-y-auto p-4">
+            <section>
+              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Track</div>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { t: "attendees" as const, label: "Attendees", icon: Users, sub: "Funnel · campaigns", on: "border-indigo-400 bg-indigo-50 text-indigo-700" },
+                    { t: "sponsors" as const, label: "Sponsorship", icon: Handshake, sub: "Brands · pipeline", on: "border-emerald-400 bg-emerald-50 text-emerald-700" },
+                  ]
+                ).map((x) => (
+                  <button key={x.t} onClick={() => switchTrack(x.t)} className={clsx("rounded-xl border p-3 text-left", track === x.t ? x.on : "border-line text-slate-700")}>
+                    <x.icon size={18} />
+                    <div className="mt-1 text-sm font-semibold">{x.label}</div>
+                    <div className="text-[11px] opacity-75">{x.sub}</div>
+                  </button>
+                ))}
+              </div>
+            </section>
+            {showAsOf && (
+              <section>
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Data as of (end of day IST)</div>
+                <input type="date" value={asOf} min="2025-01-15" max="2025-04-20" onChange={(e) => e.target.value && setAsOf(e.target.value)} className="w-full rounded-lg border border-line px-3 py-2 text-sm" />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {PRESETS.map((p) => (
+                    <button key={p.date} onClick={() => setAsOf(p.date)} className={clsx("rounded-full px-3 py-1 text-xs", asOf === p.date ? "bg-ink text-white" : "bg-slate-100 text-slate-600")}>
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+            <section>
+              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">All pages</div>
+              <div className="space-y-0.5">
+                {NAV.map((n) => {
+                  const active = n.href === "/staff" || n.href === "/staff/sponsors" ? pathname === n.href : pathname.startsWith(n.href);
+                  return (
+                    <Link key={n.href} href={withAsOf(n.href)} className={clsx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm", active ? "bg-slate-100 font-medium" : "text-slate-700")}>
+                      <n.icon size={17} /> {n.label}
+                      <span className="ml-auto text-[10px] uppercase text-slate-400">{n.group}</span>
+                    </Link>
+                  );
+                })}
+                <Link href="/" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700">
+                  <Home size={17} /> Public site
+                </Link>
+              </div>
+            </section>
+          </div>
+          <div className="border-t border-line p-4 text-xs text-muted">
+            <div className="font-medium text-ink">{user.name}</div>
+            <div className="truncate">{user.email}</div>
+            <div className="mt-1">
+              Data: <span className={mode === "database" ? "text-emerald-700" : "text-amber-700"}>{mode === "database" ? "live database" : "read-only source"}</span>
+            </div>
+            <button onClick={logout} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-sm text-slate-700">
+              <LogOut size={14} /> Log out
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <BottomIsland items={ISLAND[track]} tone={track === "sponsors" ? "emerald" : "indigo"} suffix={`?asOf=${asOf}`} />
+      <ChatDock who="cora" title="Cora" subtitle="Staff growth copilot · grounded in live data">
         <CoraChat asOf={asOf} />
       </ChatDock>
     </div>

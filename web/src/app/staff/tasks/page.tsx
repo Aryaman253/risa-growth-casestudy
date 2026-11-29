@@ -22,7 +22,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         right={mode === "database" ? <TaskButton campaigns={campaigns} draft={{}} label="New task" className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white" /> : null}
       />
       {mode !== "database" && <Note tone="warn">Read-only mode: connect the database to manage tasks.</Note>}
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <Card title="Open tasks">
           <div className="text-2xl font-semibold">{open.length}</div>
         </Card>
