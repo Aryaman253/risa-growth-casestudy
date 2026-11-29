@@ -41,7 +41,7 @@ export default async function Landing() {
               <br />
               <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-pink-400 bg-clip-text text-transparent">2027</span>
             </h1>
-            <p className="mt-3 max-w-md text-base text-white/85 md:mt-4 md:text-lg">Two days. Two nights of concerts. Free for college students.</p>
+            <p className="mt-3 max-w-md text-base text-white/85 [@media(max-height:600px)]:hidden md:mt-4 md:text-lg">Two days. Two nights of concerts. Free for college students.</p>
             <div className="mt-5 flex flex-wrap gap-3 md:mt-7">
               {s?.role === "staff" ? (
                 <Link href="/staff" className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-indigo-700 shadow-lg">
