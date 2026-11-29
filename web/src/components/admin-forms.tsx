@@ -41,7 +41,7 @@ export function SetupPanel({ configured, initialized }: { configured: boolean; i
       <button
         className={initialized ? btnGhost : btnPrimary}
         disabled={busy}
-        onClick={() => (initialized ? confirm("Reset all campaign data to the original source? Edits will be lost.") : true) && run(() => api("/api/admin/setup", "POST", { resetTasks }), "Done — data reloaded from source.")}
+        onClick={() => (initialized ? confirm("Reset all campaign data to the original source? Edits will be lost.") : true) && run(() => api("/api/admin/setup", "POST", { resetTasks }), "Done: data reloaded from source.")}
       >
         {busy ? "Working…" : initialized ? "Reset to original dataset" : "Initialise database"}
       </button>
@@ -93,7 +93,7 @@ export function TargetForm({ current }: { current: Record<string, number | null>
                 ...Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v === "" ? null : k === "target_version" || k === "effective_at" ? v : Number(v)])),
                 effective_at: `${t.effective_at}:00+05:30`,
               }),
-            "New target version saved — progress bars use it from its effective time.",
+            "New target version saved: progress bars use it from its effective time.",
           )
         }
       >

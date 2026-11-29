@@ -8,6 +8,7 @@ import { BarChart3, CalendarDays, ClipboardList, Database, Gauge, Handshake, Hom
 import { CoraChat } from "./Copilot";
 import { ChatDock } from "./ChatDock";
 import { BottomIsland, type IslandItem } from "./BottomIsland";
+import { LogoutDialog } from "./LogoutDialog";
 
 const NAV = [
   { href: "/staff", label: "Overview", icon: Gauge, group: "Attendees" },
@@ -85,10 +86,10 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
     router.push(`${pathname}?${p.toString()}`);
   };
   const withAsOf = (href: string) => `${href}?asOf=${asOf}`;
-  const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/");
-    router.refresh();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const logout = () => {
+    setDrawer(false);
+    setConfirmLogout(true);
   };
   const switchTrack = (t: Track) => {
     setTrack(t);
@@ -105,7 +106,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
         {/* h-14 matches the top bar so both header rows line up */}
         <Link href="/staff" className="flex h-14 shrink-0 flex-col justify-center border-b border-line px-4">
           <div className="text-sm font-bold leading-tight tracking-tight">CampusFest Growth Center</div>
-          <div className="text-[11px] leading-tight text-muted">IIT Bombay · Attendees &amp; sponsorship</div>
+          <div className="text-[11px] leading-tight text-muted">IIT Bombay</div>
         </Link>
         <nav className="flex-1 overflow-y-auto p-2">
           {NAV.map((n, i) => {
@@ -156,7 +157,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
               </div>
             </>
           ) : (
-            <div className="text-xs text-muted">CampusFest 2027 plan · IIT Bombay · 10–11 April 2027</div>
+            <div className="text-xs text-muted">CampusFest 2027 plan · IIT Bombay · 10-11 April 2027</div>
           )}
           <div className="ml-auto hidden shrink-0 text-xs text-muted lg:block">Ask Cora (bottom-right) about any number on this page</div>
         </header>
@@ -183,7 +184,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
       {/* ---------- Mobile drawer ---------- */}
       <div className={clsx("fixed inset-0 z-[60] md:hidden", drawer ? "pointer-events-auto" : "pointer-events-none")}>
         <div className={clsx("absolute inset-0 bg-slate-900/40 transition-opacity", drawer ? "opacity-100" : "opacity-0")} onClick={() => setDrawer(false)} />
-        <aside className={clsx("absolute left-0 top-0 flex h-full w-[86%] max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300", drawer ? "translate-x-0" : "-translate-x-full")}>
+        <aside className={clsx("absolute left-0 top-0 flex h-full w-[92%] max-w-[380px] flex-col bg-white shadow-2xl transition-transform duration-300", drawer ? "translate-x-0" : "-translate-x-full")}>
           <div className="flex h-14 items-center justify-between border-b border-line px-4">
             <div>
               <div className="text-sm font-bold">CampusFest Growth Center</div>
@@ -199,14 +200,12 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    { t: "attendees" as const, label: "Attendees", icon: Users, sub: "Funnel · campaigns", on: "border-indigo-400 bg-indigo-50 text-indigo-700" },
-                    { t: "sponsors" as const, label: "Sponsorship", icon: Handshake, sub: "Brands · pipeline", on: "border-emerald-400 bg-emerald-50 text-emerald-700" },
+                    { t: "attendees" as const, label: "Attendees", icon: Users, on: "border-indigo-400 bg-indigo-50 text-indigo-700" },
+                    { t: "sponsors" as const, label: "Sponsorship", icon: Handshake, on: "border-emerald-400 bg-emerald-50 text-emerald-700" },
                   ]
                 ).map((x) => (
-                  <button key={x.t} onClick={() => switchTrack(x.t)} className={clsx("rounded-xl border p-3 text-left", track === x.t ? x.on : "border-line text-slate-700")}>
-                    <x.icon size={18} />
-                    <div className="mt-1 text-sm font-semibold">{x.label}</div>
-                    <div className="text-[11px] opacity-75">{x.sub}</div>
+                  <button key={x.t} onClick={() => switchTrack(x.t)} className={clsx("flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold", track === x.t ? x.on : "border-line text-slate-700")}>
+                    <x.icon size={17} /> {x.label}
                   </button>
                 ))}
               </div>
@@ -215,9 +214,9 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
               <section>
                 <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Data as of (end of day IST)</div>
                 <input type="date" value={asOf} min="2025-01-15" max="2025-04-20" onChange={(e) => e.target.value && setAsOf(e.target.value)} className="w-full rounded-lg border border-line px-3 py-2 text-sm" />
-                <div className="mt-2 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-nowrap justify-between gap-1">
                   {PRESETS.map((p) => (
-                    <button key={p.date} onClick={() => setAsOf(p.date)} className={clsx("rounded-full px-3 py-1 text-xs", asOf === p.date ? "bg-ink text-white" : "bg-slate-100 text-slate-600")}>
+                    <button key={p.date} onClick={() => setAsOf(p.date)} className={clsx("whitespace-nowrap rounded-full px-2.5 py-1 text-[11px]", asOf === p.date ? "bg-ink text-white" : "bg-slate-100 text-slate-600")}>
                       {p.label}
                     </button>
                   ))}
@@ -255,6 +254,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
         </aside>
       </div>
 
+      <LogoutDialog open={confirmLogout} onClose={() => setConfirmLogout(false)} />
       <BottomIsland items={ISLAND[track]} tone={track === "sponsors" ? "emerald" : "indigo"} suffix={`?asOf=${asOf}`} />
       <ChatDock who="cora" title="Cora" subtitle="Staff growth copilot · grounded in live data">
         <CoraChat asOf={asOf} />

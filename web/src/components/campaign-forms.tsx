@@ -50,7 +50,7 @@ function CampaignForm({ initial, onSaved }: { initial: CampaignDraft; onSaved: (
         </Field>
         <Field label="Owner">
           <select className={inputCls} value={c.owner_id ?? ""} onChange={set("owner_id")}>
-            <option value="">— unassigned —</option>
+            <option value="">- unassigned -</option>
             {TEAM_OPTIONS.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -146,7 +146,7 @@ export function DailyEditor({ campaignId, rows, defaultDate }: { campaignId: str
   return (
     <div className="space-y-3">
       <div className="rounded-lg border border-dashed border-line p-3">
-        <div className="mb-2 text-xs font-medium text-slate-600">Add a daily entry (spend, platform counts) — analytics recompute immediately</div>
+        <div className="mb-2 text-xs font-medium text-slate-600">Add a daily entry (spend, platform counts): analytics recompute immediately</div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
           <input type="date" className={inputCls} value={add.activity_date} onChange={(e) => setAdd({ ...add, activity_date: e.target.value })} />
           {NUM_FIELDS.map((f) => (

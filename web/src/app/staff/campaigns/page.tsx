@@ -16,7 +16,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
     <div className="space-y-5">
       <PageHeader
         title="Campaigns"
-        description={`Per-campaign funnel from anonymous activity to verified attendance, as of ${asOf}. Attribution = recorded acquisition source on the registration (not causal impact).`}
+        description={`As of ${asOf} · attribution = recorded source`}
         right={mode === "database" ? <CampaignButton draft={{}} label="New campaign" /> : null}
       />
       {mode !== "database" && <Note tone="warn">Read-only mode: connect the database (Data & Audit → Setup) to create or edit campaigns.</Note>}
@@ -59,12 +59,12 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
                     <td className="tabular pr-3 text-right">{num(c.identified)}</td>
                     <td className="tabular pr-3 text-right">{num(c.registrants)}</td>
                     <td className="tabular pr-3 text-right">{num(c.confirmed)}</td>
-                    <td className="tabular pr-3 text-right">{post ? num(c.attended) : "—"}</td>
+                    <td className="tabular pr-3 text-right">{post ? num(c.attended) : "-"}</td>
                     <td className="tabular pr-3 text-right">{pct(c.show_rate)}</td>
                     <td className="tabular pr-3 text-right">{inr(c.cost_per_registrant)}</td>
                     <td className="tabular pr-3 text-right font-medium">{inr(post ? c.cost_per_attendee : c.cost_per_confirmed)}</td>
                     <td className="pr-3">{x && <Badge kind={x.verdict}>{x.verdict}</Badge>}</td>
-                    <td className="text-xs text-muted">{x?.bottleneck?.stage ?? "—"}</td>
+                    <td className="text-xs text-muted">{x?.bottleneck?.stage ?? "-"}</td>
                   </tr>
                 );
               })}
@@ -76,7 +76,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
                 <td className="tabular pr-3 text-right">{num(s.unattributed.identified)}</td>
                 <td />
                 <td />
-                <td className="tabular pr-3 text-right">{post ? num(s.unattributed.visitors) : "—"}</td>
+                <td className="tabular pr-3 text-right">{post ? num(s.unattributed.visitors) : "-"}</td>
                 <td colSpan={5} />
               </tr>
             </tbody>

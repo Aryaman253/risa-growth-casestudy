@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 
 export function Card({ title, subtitle, right, children, className }: { title?: ReactNode; subtitle?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
@@ -6,9 +7,13 @@ export function Card({ title, subtitle, right, children, className }: { title?: 
     <section className={clsx("rounded-xl border border-line bg-panel shadow-sm", className)}>
       {(title || right) && (
         <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
-          <div>
+          <div className="flex min-w-0 items-center gap-1.5">
             {title && <h2 className="text-sm font-semibold text-ink">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+            {subtitle && (
+              <span className="shrink-0 cursor-help text-slate-400" title={typeof subtitle === "string" ? subtitle : undefined} aria-label={typeof subtitle === "string" ? subtitle : undefined}>
+                <Info size={13} />
+              </span>
+            )}
           </div>
           {right}
         </header>
@@ -64,10 +69,10 @@ export function Badge({ children, kind }: { children: ReactNode; kind?: string }
 
 export function PageHeader({ title, description, right }: { title: string; description?: ReactNode; right?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 max-w-3xl text-sm text-muted">{description}</p>}
+        {description && <div className="mt-1 max-w-3xl text-xs text-muted">{description}</div>}
       </div>
       {right}
     </div>

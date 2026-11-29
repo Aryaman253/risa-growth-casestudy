@@ -36,3 +36,8 @@ body {
 .mascot-eye { animation: mascot-blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
 .mascot-ping { animation: mascot-ping 2.4s cubic-bezier(0,0,.2,1) infinite; }
 @media (prefers-reduced-motion: reduce) { .mascot-bob, .mascot-eye, .mascot-ping { animation: none; } }
+
+/* Public header over the landing hero */
+[data-over="true"] .hdr-link { color: #fff; }
+[data-over="true"] .hdr-sub { color: rgba(255, 255, 255, 0.8); }
+[data-over="true"] .hdr-ghost { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); color: #fff; }

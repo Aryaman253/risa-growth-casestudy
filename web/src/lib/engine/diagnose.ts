@@ -117,7 +117,7 @@ export function diagnose(s: Snapshot): PortfolioDiagnosis {
       );
     else evidence.push("No stage is materially below the portfolio rate.");
     if (momentum !== null) evidence.push(`Registrations last 7 days ${c.last7_registrants} vs prior 7 days ${c.prev7_registrants} (${momentum >= 0 ? "+" : ""}${(momentum * 100).toFixed(0)}%).`);
-    if (c.registrants < THRESHOLDS.minRegistrantsForVerdict) evidence.push(`Fewer than ${THRESHOLDS.minRegistrantsForVerdict} registrants — not enough evidence for a verdict.`);
+    if (c.registrants < THRESHOLDS.minRegistrantsForVerdict) evidence.push(`Fewer than ${THRESHOLDS.minRegistrantsForVerdict} registrants: not enough evidence for a verdict.`);
 
     const action: Record<Verdict, string> = {
       scale: `Shift budget toward ${c.campaign_name}: it delivers at ${cost_index?.toFixed(2)}× portfolio cost. Increase in steps and re-check the cost index weekly (stop scaling if it rises above 1.0).`,
@@ -171,7 +171,7 @@ export function diagnose(s: Snapshot): PortfolioDiagnosis {
   if (stops.length) headline.push(`Least efficient: ${stops.join(", ")}.`);
 
   const gaps = [
-    "No data on attendees' college, city or age — audience-segment questions cannot be answered from this dataset.",
+    "No data on attendees' college, city or age: audience-segment questions cannot be answered from this dataset.",
     "Reach and impressions are anonymous platform counts; unique reach across days/campaigns is unknown.",
     "No ticket revenue, pass type or accommodation data in the 2025 source.",
     "Attribution is the recorded acquisition source, not causal/incremental impact.",

@@ -91,7 +91,7 @@ export function TaskForm({ initial, campaigns, onSaved }: { initial: TaskDraft; 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Campaign">
           <select className={inputCls} value={t.campaign_id ?? ""} onChange={set("campaign_id")}>
-            <option value="">— none —</option>
+            <option value="">- none -</option>
             {campaigns.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -101,7 +101,7 @@ export function TaskForm({ initial, campaigns, onSaved }: { initial: TaskDraft; 
         </Field>
         <Field label="Owner">
           <select className={inputCls} value={t.owner_id ?? ""} onChange={set("owner_id")}>
-            <option value="">— unassigned —</option>
+            <option value="">- unassigned -</option>
             {TEAM_OPTIONS.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}

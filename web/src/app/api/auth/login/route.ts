@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     const r = await db()`select id, email, name, role, owner_id, password_hash from app_users where lower(email) = ${b.email.toLowerCase()}`;
     const u = r[0];
     if (!u || !verifyPassword(b.password, String(u.password_hash))) throw new Error("Invalid email or password");
-    if (u.role !== b.role) throw new Error(b.role === "staff" ? "This account is not a staff account — use Attendee login" : "This is a staff account — use Staff login");
+    if (u.role !== b.role) throw new Error(b.role === "staff" ? "This account is not a staff account: use Attendee login" : "This is a staff account: use Staff login");
     await setSession({ uid: Number(u.id), role: u.role, name: String(u.name), email: String(u.email), ownerId: (u.owner_id as string) ?? null });
     return { ok: true, role: u.role };
   });

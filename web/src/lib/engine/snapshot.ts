@@ -23,7 +23,7 @@ export const METRIC_DEFINITIONS: Record<string, string> = {
   attribution:
     "A registrant/visitor is attributed to the campaign_id recorded on their registration (recorded acquisition source). Identified people use first_campaign_id. Walk-ins are unattributed. This is a recorded relationship, not proof of causal impact.",
   reach_caveat:
-    "Impressions, clicks, reach, sessions and registration_starts are anonymous event counts — not unique people. Summed reach is not unique reach.",
+    "Impressions, clicks, reach, sessions and registration_starts are anonymous event counts: not unique people. Summed reach is not unique reach.",
 };
 
 export interface CampaignMetrics {

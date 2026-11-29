@@ -198,7 +198,7 @@ export const TOOL_DECLARATIONS = [
         title: { type: "string" },
         description: { type: "string" },
         campaign_id: { type: "string" },
-        owner_id: { type: "string", description: "T00–T06" },
+        owner_id: { type: "string", description: "T00-T06" },
         due_date: { type: "string", description: "YYYY-MM-DD" },
         priority: { type: "string", enum: ["low", "medium", "high"] },
         evidence: { type: "string" },
@@ -416,7 +416,7 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
           const v = measure === "spend" ? d.marketing_spend_inr : measure === "rows" || measure === "distinct_people" ? 0 : Number((d as unknown as Record<string, number>)[measure] ?? 0);
           add({ date: d.activity_date, person: null, campaign: d.campaign_id, attrs: { platform: d.platform }, value: v });
         }
-        if (measure === "distinct_people") throw new Error("daily_marketing has anonymous counts only — there are no people in it.");
+        if (measure === "distinct_people") throw new Error("daily_marketing has anonymous counts only: there are no people in it.");
         notes.push("Daily marketing values are anonymous event counts, not people; spend is net of vendor credits.");
       } else throw new Error(`Unknown table ${table}`);
       const out = [...groups.entries()]
@@ -590,7 +590,7 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
       const eff = args.effective_at && String(args.effective_at).length >= 16 ? String(args.effective_at) : `${ctx.defaultAsOf}T18:00:00+05:30`;
       const payload: Record<string, unknown> = { opportunity_id: opp.opportunity_id, stage: args.stage, effective_at: eff };
       for (const k of ["proposed_value_inr", "confirmed_value_inr", "owner_id"]) if (args[k] !== undefined) payload[k] = args[k];
-      const p: Proposal = { id: `p${ctx.proposals.length + 1}-${Date.now().toString(36)}`, kind: "update_opportunity", summary: `${opp.brand_name} (${opp.opportunity_id}) → ${args.stage}${args.confirmed_value_inr ? ` at ₹${args.confirmed_value_inr}` : ""}, effective ${eff.slice(0, 16)} — ${args.reason}`, payload };
+      const p: Proposal = { id: `p${ctx.proposals.length + 1}-${Date.now().toString(36)}`, kind: "update_opportunity", summary: `${opp.brand_name} (${opp.opportunity_id}) → ${args.stage}${args.confirmed_value_inr ? ` at ₹${args.confirmed_value_inr}` : ""}, effective ${eff.slice(0, 16)}: ${args.reason}`, payload };
       ctx.proposals.push(p);
       return { summary: `drafted opportunity update for ${opp.brand_name} (awaiting confirmation)`, result: { status: "draft_shown_to_user_for_confirmation", proposal_id: p.id } };
     }
@@ -611,13 +611,13 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
             daily_marketing: ["impressions", "clicks", "reported_reach", "landing_page_sessions", "registration_starts", "net spend", "platform"],
           },
           cannot_answer: [
-            "Attendee college, city, age, gender, course or year — not in the data.",
-            "Ticket/pass revenue, pass types and accommodation in 2025 — not in the data (2027 plan values are assumptions).",
-            "Sponsorship cash actually received — the sponsor source has no bank data; only payments recorded in the Growth Center count as cash collected.",
+            "Attendee college, city, age, gender, course or year: not in the data.",
+            "Ticket/pass revenue, pass types and accommodation in 2025: not in the data (2027 plan values are assumptions).",
+            "Sponsorship cash actually received: the sponsor source has no bank data; only payments recorded in the Growth Center count as cash collected.",
             "Why a brand declined or went dormant beyond the recorded reason text.",
-            "Causal/incremental impact of a campaign — attribution is a recorded source only.",
-            "Unique reach across days/campaigns — platform reach is daily and anonymous.",
-            "Why someone did not attend — no survey/reason field.",
+            "Causal/incremental impact of a campaign: attribution is a recorded source only.",
+            "Unique reach across days/campaigns: platform reach is daily and anonymous.",
+            "Why someone did not attend: no survey/reason field.",
             "Anything about events/fests other than this dataset and the saved 2027 plan.",
           ],
         },
@@ -653,7 +653,7 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
       const p: Proposal = {
         id: `p${ctx.proposals.length + 1}-${Date.now().toString(36)}`,
         kind: "update_campaign",
-        summary: `${id}: ${Object.entries(patch).filter(([k]) => k !== "campaign_id").map(([k, v]) => `${k} → ${v}`).join(", ")} — ${args.reason}`,
+        summary: `${id}: ${Object.entries(patch).filter(([k]) => k !== "campaign_id").map(([k, v]) => `${k} → ${v}`).join(", ")}: ${args.reason}`,
         payload: patch,
       };
       ctx.proposals.push(p);

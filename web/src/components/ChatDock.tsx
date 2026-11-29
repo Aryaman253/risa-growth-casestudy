@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { CoraFace, CupaFace } from "./Mascots";
 
 /**
- * Floating mascot button (bottom-right). Clicking it slides a chat panel up over the page —
+ * Floating mascot button (bottom-right). Clicking it slides a chat panel up over the page -
  * the page stays visible and usable around it.
  */
 export function ChatDock({ who, title, subtitle, children }: { who: "cora" | "cupa"; title: string; subtitle: string; children: ReactNode }) {
@@ -22,7 +22,7 @@ export function ChatDock({ who, title, subtitle, children }: { who: "cora" | "cu
         aria-hidden={!open}
         className={clsx(
           // phones: near-full-screen bottom sheet above the island; larger screens: floating panel
-          "fixed inset-x-2 bottom-[4.75rem] top-16 z-50 flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl transition-all duration-300 ease-out md:inset-x-auto md:bottom-24 md:right-6 md:top-auto md:h-[min(640px,calc(100vh-8rem))] md:w-[430px]",
+          "fixed inset-x-2 bottom-[5.5rem] top-16 z-50 flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl transition-all duration-300 ease-out md:inset-x-auto md:bottom-24 md:right-6 md:top-auto md:h-[min(640px,calc(100vh-8rem))] md:w-[430px]",
           open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-8 opacity-0",
         )}
       >
@@ -44,7 +44,7 @@ export function ChatDock({ who, title, subtitle, children }: { who: "cora" | "cu
           setOpen(!open);
           setSeen(true);
         }}
-        className="group fixed bottom-3 right-3 z-50 md:bottom-5 md:right-6"
+        className={clsx("group fixed bottom-[5.6rem] right-4 z-50 md:bottom-5 md:right-6", open && "max-md:hidden")}
         aria-label={open ? `Close ${title}` : `Open ${title}`}
         title={open ? "Close" : `Chat with ${title}`}
       >
@@ -52,7 +52,7 @@ export function ChatDock({ who, title, subtitle, children }: { who: "cora" | "cu
           {!seen && <span className={clsx("mascot-ping absolute inset-0 rounded-full", ring)} />}
           <span className="mascot-bob relative block rounded-full shadow-lg ring-4 ring-white transition-transform group-hover:scale-110">
             <span className="md:hidden">
-              <Face size={52} />
+              <Face size={50} />
             </span>
             <span className="hidden md:block">
               <Face size={60} />

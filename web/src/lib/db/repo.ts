@@ -458,7 +458,7 @@ export async function recordPayment(p: { opportunity_id: string; amount_inr: num
   await ensureSponsorSeeded();
   const o = await sql`select support_type from sp_opportunities where opportunity_id = ${p.opportunity_id}`;
   if (!o.length) throw new Error(`Unknown opportunity ${p.opportunity_id}`);
-  if (o[0].support_type === "in_kind") throw new Error("This is an in-kind partnership — there is no cash to record");
+  if (o[0].support_type === "in_kind") throw new Error("This is an in-kind partnership: there is no cash to record");
   const r = await sql`insert into sp_payments ${sql({ ...p, method: p.method ?? null, note: p.note ?? null, recorded_by: actor } as never)} returning id`;
   await audit(actor, "create", "sp_payment", String(r[0].id), p);
   await bumpVersion();

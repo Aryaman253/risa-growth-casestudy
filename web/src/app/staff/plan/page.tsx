@@ -1,4 +1,4 @@
-import { Card, Note, PageHeader } from "@/components/ui";
+import { Note, PageHeader } from "@/components/ui";
 import { PlanEditor } from "@/components/PlanEditor";
 import { getContext } from "@/lib/context";
 import { getSavedPlan } from "@/lib/db/repo";
@@ -11,20 +11,12 @@ export default async function PlanPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="CampusFest 2027 · IIT Bombay — how high can we aim?"
-        description="Two-day fest, April 2027. Unit: unique verified external visitors (same definition as the 2025 dashboard). Rates are anchored on 2025 measured conversion; audience sizes on sourced figures; everything else is an editable, labelled assumption."
+        title="CampusFest 2027 · IIT Bombay: how high can we aim?"
+        description="10-11 April 2027 · unique verified external visitors"
       />
-      <Note>
-        Evidence anchors from 2025: registered→confirmed 89%, confirmed→attended 77% (referrals/college/community 86–92%, paid social &amp; creators 59–60%), 35% of visitors came both days, walk-ins 6.5%,
-        blended ₹{Math.round(actual.cpa)} per visitor. IIT-B context: Mood Indigo reports 1.46–1.63 lakh footfall across its days, so 25k/day is within what the campus already absorbs.
-      </Note>
+      <Note>2025 anchors: 89% confirm · 77% show · 35% both days · 6.5% walk-ins · ₹{Math.round(actual.cpa)}/visitor</Note>
       <PlanEditor initial={saved ?? { base: BASE, stretch: STRETCH }} canSave={mode === "database"} actual2025={actual} />
-      <Card title="Why this unit and not 'footfall'">
-        <p className="text-sm text-slate-700">
-          Fest footfall numbers are usually unaudited entry counts across days. We plan and report unique verified external visitors (admitted + verified, counted once), and translate to per-day visits using the measured
-          both-days share — so the slide number, the dashboard and the gate scanners all agree.
-        </p>
-      </Card>
+      
     </div>
   );
 }

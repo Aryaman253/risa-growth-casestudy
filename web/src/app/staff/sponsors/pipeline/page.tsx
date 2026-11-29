@@ -3,7 +3,7 @@ import { Card, Note, PageHeader } from "@/components/ui";
 import { OppBoard } from "@/components/OppBoard";
 import { parseAsOf } from "@/lib/context";
 import { ensureSponsorData, getSponsorRaw } from "@/lib/db/repo";
-import { buildSponsorSnapshot, STAGE_WIN_PROB } from "@/lib/sponsor/engine";
+import { buildSponsorSnapshot } from "@/lib/sponsor/engine";
 import { inr } from "@/lib/format";
 
 export default async function PipelinePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -16,7 +16,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
     <div className="space-y-5">
       <PageHeader
         title="Sponsorship pipeline"
-        description={`Every opportunity at its stage as of ${asOf} (latest full-state version). Updating a card appends a version to the history; recording a payment feeds “cash collected”.`}
+        description={`As of ${asOf}`}
         right={
           <Link href={`/staff/sponsors?asOf=${asOf}`} className="rounded-md px-3 py-1.5 text-sm text-muted hover:bg-slate-100">
             ← Sponsorship overview
@@ -43,9 +43,6 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
         </Card>
       </div>
       <OppBoard opps={s.opportunities} asOf={asOf} editable={mode === "database"} />
-      <p className="text-[11px] text-muted">
-        Weighted pipeline uses assumed win probabilities: {Object.entries(STAGE_WIN_PROB).map(([k, v]) => `${k.replace("_", " ")} ${Math.round(v * 100)}%`).join(", ")}.
-      </p>
     </div>
   );
 }

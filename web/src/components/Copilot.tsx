@@ -28,7 +28,7 @@ interface Msg {
 
 const SUGGESTIONS = [
   "Are we on track to hit the visitor goal? What's driving the gap?",
-  "Which campaigns should we scale, fix or stop — and why?",
+  "Which campaigns should we scale, fix or stop: and why?",
   "Where is the biggest bottleneck in the funnel right now?",
   "If we move Paid Social's remaining budget to Student Referrals, what happens?",
   "What share of attendees came from colleges in Navi Mumbai?",
@@ -83,13 +83,13 @@ function ProposalCard({ p, onDone }: { p: Proposal; onDone: (msg: string) => voi
   if (state === "dismissed") return null;
   return (
     <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-2.5 text-xs">
-      <div className="mb-1 font-semibold text-indigo-900">{p.kind === "create_task" ? "Proposed task" : p.kind === "update_opportunity" ? "Proposed deal update" : "Proposed campaign change"} — needs your confirmation</div>
+      <div className="mb-1 font-semibold text-indigo-900">{p.kind === "create_task" ? "Proposed task" : p.kind === "update_opportunity" ? "Proposed deal update" : "Proposed campaign change"}: needs your confirmation</div>
       <div className="text-indigo-950">{p.summary}</div>
       {err && <div className="mt-1 text-rose-700">{err}</div>}
       <div className="mt-2 flex gap-2">
         {state === "done" ? (
           <span className="flex items-center gap-1 text-emerald-700">
-            <Check size={14} /> Done — analytics refreshed
+            <Check size={14} /> Done: analytics refreshed
           </span>
         ) : (
           <>

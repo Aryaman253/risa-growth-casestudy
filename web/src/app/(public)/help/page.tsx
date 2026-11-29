@@ -7,7 +7,7 @@ export default function HelpPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-bold tracking-tight">Help & FAQ</h1>
-      <p className="mt-2 text-slate-600">Can&apos;t find your answer? Tap Cupa in the bottom-right corner — anything Cupa can&apos;t answer goes straight to the fest team.</p>
+      <p className="mt-2 text-slate-600">Can&apos;t find your answer? Tap Cupa in the bottom-right corner: anything Cupa can&apos;t answer goes straight to the fest team.</p>
       <div className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200">
         {FAQ.map((f) => (
           <details key={f.q} className="group p-4">

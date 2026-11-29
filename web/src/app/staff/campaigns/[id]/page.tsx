@@ -30,11 +30,7 @@ export default async function CampaignDetail({ params, searchParams }: { params:
         title={c.campaign_name}
         description={
           <>
-            {c.campaign_id} · {c.channel} · owner <b>{c.owner_name}</b> · <Badge kind={c.status}>{c.status}</Badge>
-            <br />
-            <span className="text-xs">
-              Audience: {camp.target_audience} · Objective: {camp.objective}
-            </span>
+            {c.channel} · {c.owner_name} · <Badge kind={c.status}>{c.status}</Badge>
           </>
         }
         right={
@@ -51,14 +47,14 @@ export default async function CampaignDetail({ params, searchParams }: { params:
           </div>
         }
       />
-      {camp.notes && <Note>Notes: {camp.notes}</Note>}
+      {camp.notes && <Note>{camp.notes}</Note>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <Kpi label="Net spend" value={inr(c.spend, { compact: true })} sub={c.budget_inr ? `of ${inr(c.budget_inr, { compact: true })} budget` : `${pct(c.share_of_spend)} of all spend`} progress={budgetUse} />
         <Kpi label="Identified" value={num(c.identified)} sub={`${inr(c.cost_per_identified)} each`} />
         <Kpi label="Registrants" value={num(c.registrants)} sub={`${inr(c.cost_per_registrant)} each`} />
         <Kpi label="Confirmed" value={num(c.confirmed)} sub={`${pct(c.registrant_to_confirmed)} of registrants`} />
-        <Kpi label="Verified attendees" value={post ? num(c.attended) : "—"} sub={post ? `show rate ${pct(c.show_rate)}` : "after event"} />
+        <Kpi label="Verified attendees" value={post ? num(c.attended) : "-"} sub={post ? `show rate ${pct(c.show_rate)}` : "after event"} />
         <Kpi label={post ? "₹ / attendee" : "₹ / confirmed"} value={inr(post ? c.cost_per_attendee : c.cost_per_confirmed)} sub={x ? `${x.cost_index?.toFixed(2)}× portfolio` : ""} tone={x?.verdict === "stop" ? "bad" : x?.verdict === "scale" ? "good" : "neutral"} />
       </div>
 
@@ -74,24 +70,22 @@ export default async function CampaignDetail({ params, searchParams }: { params:
         >
           {x ? (
             <>
-              <ul className="space-y-1.5 text-sm">
-                {x.evidence.map((e) => (
-                  <li key={e} className="text-slate-700">
-                    {e}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-3 rounded-lg bg-slate-50 p-3 text-sm">
-                <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Suggested action</div>
-                {x.suggested_action}
-              </div>
+              <div className="rounded-lg bg-slate-50 p-3 text-sm">{x.suggested_action}</div>
+              <details className="mt-2 text-xs text-slate-600">
+                <summary className="cursor-pointer select-none font-medium text-slate-500">Evidence</summary>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  {x.evidence.map((e) => (
+                    <li key={e}>{e}</li>
+                  ))}
+                </ul>
+              </details>
               {mode === "database" && (
                 <div className="mt-3">
                   <TaskButton
                     label="Turn into task"
                     campaigns={campaigns}
                     draft={{
-                      title: `${x.verdict.toUpperCase()}: ${c.campaign_name} — ${x.bottleneck?.stage ?? "review performance"}`,
+                      title: `${x.verdict.toUpperCase()}: ${c.campaign_name}: ${x.bottleneck?.stage ?? "review performance"}`,
                       description: x.suggested_action,
                       campaign_id: c.campaign_id,
                       owner_id: c.owner_id,
@@ -127,8 +121,8 @@ export default async function CampaignDetail({ params, searchParams }: { params:
                   </td>
                   <td className="tabular text-right">{pct(st.value, 1)}</td>
                   <td className="tabular text-right text-muted">{pct(st.portfolio, 1)}</td>
-                  <td className={`tabular text-right ${st.index !== null && st.index < 0.85 ? "font-semibold text-rose-600" : st.index !== null && st.index > 1.1 ? "text-emerald-700" : ""}`}>{st.index?.toFixed(2) ?? "—"}</td>
-                  <td className="tabular text-right">{st.attendees_lost !== undefined && st.attendees_lost !== null ? Math.round(st.attendees_lost) : "—"}</td>
+                  <td className={`tabular text-right ${st.index !== null && st.index < 0.85 ? "font-semibold text-rose-600" : st.index !== null && st.index > 1.1 ? "text-emerald-700" : ""}`}>{st.index?.toFixed(2) ?? "-"}</td>
+                  <td className="tabular text-right">{st.attendees_lost !== undefined && st.attendees_lost !== null ? Math.round(st.attendees_lost) : "-"}</td>
                 </tr>
               ))}
             </tbody>
@@ -164,7 +158,7 @@ export default async function CampaignDetail({ params, searchParams }: { params:
                     <Badge kind={t.status}>{t.status}</Badge>
                   </div>
                   <div className="text-xs text-muted">
-                    due {t.due_date ?? "—"} · {t.priority} · {t.source}
+                    due {t.due_date ?? "-"} · {t.priority} · {t.source}
                   </div>
                 </li>
               ))}

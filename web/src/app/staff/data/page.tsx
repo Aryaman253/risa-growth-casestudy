@@ -17,7 +17,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Data & audit" description="Setup, controlled data changes for testing, metric definitions and an audit trail of every write." />
+      <PageHeader title="Data & audit"  />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="Database">
           <SetupPanel configured={st.configured} initialized={st.initialized} />
@@ -59,7 +59,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
         </Card>
       </div>
       {st.initialized && (
-        <Card title="Change a registration status" subtitle="Appends a new full-state version (never overwrites history) — use it to test as-of logic">
+        <Card title="Change a registration status" subtitle="Appends a new full-state version (never overwrites history): use it to test as-of logic">
           <RegStatusForm defaultDate={asOf} />
         </Card>
       )}

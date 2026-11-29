@@ -47,7 +47,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
     setMsg(null);
     try {
       await api("/api/plan", "PUT", reset ? { reset: true } : plan);
-      setMsg(reset ? "Reset to defaults." : "Plan saved — the copilot now uses these assumptions.");
+      setMsg(reset ? "Reset to defaults." : "Plan saved: the copilot now uses these assumptions.");
       router.refresh();
     } catch (e) {
       setMsg((e as Error).message);
@@ -121,10 +121,9 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
                   const r = res[sc].segments[i];
                   return (
                     <tr key={g.key} className="border-t border-line align-top">
-                      <td className="py-1.5 pr-2">
+                      <td className="py-1.5 pr-2" title={`${g.why}\n\nSource: ${g.addressableBasis}\n\n${g.basis}`}>
                         <div className="font-medium text-ink">{g.name}</div>
-                        <div className="text-[11px] text-muted">{g.why}</div>
-                        <div className="text-[10px] text-slate-400">{g.addressableBasis}</div>
+                        <div className="text-[10px] text-slate-400">hover for sources</div>
                       </td>
                       <td className="pr-2 text-right">
                         <NumIn v={g.addressable} onChange={(n) => setSeg(sc, i, "addressable", n)} />
@@ -151,7 +150,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
                 <tr className="border-t border-line">
                   <td className="py-1.5 pr-2" colSpan={7}>
                     Walk-ins verified at the gate (share of pre-registered) <NumIn pctMode v={plan[sc].walkInShare} onChange={(n) => setTop(sc, "walkInShare", n)} />
-                    <span className="ml-2 text-[11px] text-muted">2025 data: 125 walk-ins = 6.5% of registered attendees</span>
+                    <span className="ml-2 text-[11px] text-muted">2025: 6.5%</span>
                   </td>
                   <td />
                   <td />
@@ -173,7 +172,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-2">
-          <h3 className="mb-2 text-sm font-semibold">Two-day programme (concerts are one part of it)</h3>
+          <h3 className="mb-2 text-sm font-semibold">Programme</h3>
           <div className="scroll-thin overflow-x-auto">
           <table className="w-full min-w-[560px] text-xs">
             <thead className="text-left text-muted">
@@ -181,7 +180,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
                 <th className="py-1">Event</th>
                 <th>When / where</th>
                 <th>Artist cost</th>
-                <th>Why it grows attendance</th>
+                <th>Growth role</th>
               </tr>
             </thead>
             <tbody>
@@ -203,7 +202,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
         </div>
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
           <h3 className="mb-1 text-sm font-semibold">Entry layout</h3>
-          <p className="mb-2 text-[11px] text-muted">Campus entry is only through the IIT Bombay Main Gate (ID + QR check). The Gymkhana concert ground has 10 entry points normally (extendable to 14); each is one orderly queue at ~12 entries/min, gates open 2 hours before the show.</p>
+          <p className="mb-2 text-[11px] text-muted">Main Gate is the only campus entry. Gymkhana: 10 points, up to 14.</p>
           <table className="w-full text-xs">
             <tbody>
               {(plan.base.gymkhanaEntryPoints ?? ENTRY_POINTS).map((e, i) => (
@@ -239,13 +238,12 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
             <tbody>
               {plan.base.channels.map((c) => (
                 <tr key={c.name} className="border-t border-line align-top">
-                  <td className="py-1 pr-2">
+                  <td className="py-1 pr-2" title={c.basis}>
                     {c.name}
-                    <div className="text-[10px] text-muted">{c.basis}</div>
                   </td>
                   <td className="tabular text-right">{inr(c.budget, { compact: true })}</td>
-                  <td className="tabular text-right">{c.costPerAttendee ? inr(c.costPerAttendee) : "—"}</td>
-                  <td className="tabular text-right">{c.costPerAttendee ? num(c.budget / c.costPerAttendee) : "—"}</td>
+                  <td className="tabular text-right">{c.costPerAttendee ? inr(c.costPerAttendee) : "-"}</td>
+                  <td className="tabular text-right">{c.costPerAttendee ? num(c.budget / c.costPerAttendee) : "-"}</td>
                 </tr>
               ))}
               <tr className="border-t border-line font-medium">
@@ -256,9 +254,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
               </tr>
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-muted">
-            The remaining {pct(res.base.marketing.organicShare)} of base visitors must come from headliner pull, IIT-B brand and word of mouth. That&apos;s the riskiest assumption, so the headline-artist announcement is a gated bet with its own early signal (see 2027 bets).
-          </p>
+          <p className="mt-2 text-[11px] text-muted">{pct(res.base.marketing.organicShare)} of base visitors must come from headliners and brand pull. Riskiest assumption.</p>
         </div>
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
           <h3 className="mb-2 text-sm font-semibold">P&amp;L (must be profitable)</h3>
@@ -289,7 +285,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-muted">All P&amp;L lines are assumptions (hover for basis). Sponsorship is the largest lever and will be grounded in the sponsorship module.</p>
+          <p className="mt-2 text-[11px] text-muted">Assumptions except artist fees (₹2-5L per act per night). Hover a line for its basis.</p>
         </div>
       </div>
 

@@ -6,8 +6,8 @@ import { getAttendee, PRICES } from "@/lib/attendee";
 import { requirePageRole } from "@/lib/auth";
 
 const KIND: Record<string, { t: string; d: string; icon: typeof Ticket; grad: string }> = {
-  student_entry: { t: "Student pass", d: "All events + both night concerts · 10–11 April", icon: GraduationCap, grad: "from-orange-500 via-pink-500 to-fuchsia-600" },
-  day_entry: { t: "Day entry", d: "Daytime events · 10–11 April", icon: Ticket, grad: "from-sky-500 to-indigo-600" },
+  student_entry: { t: "Student pass", d: "All events + both night concerts · 10-11 April", icon: GraduationCap, grad: "from-orange-500 via-pink-500 to-fuchsia-600" },
+  day_entry: { t: "Day entry", d: "Daytime events · 10-11 April", icon: Ticket, grad: "from-sky-500 to-indigo-600" },
   night_concert: { t: "Night-concert pass", d: "Both nights · Gymkhana grounds", icon: Moon, grad: "from-indigo-600 to-violet-800" },
   vip: { t: "VIP pass", d: "VIP entry lane + front zone", icon: Crown, grad: "from-amber-400 to-yellow-600" },
 };
@@ -23,7 +23,7 @@ export default async function MyPass() {
     <div className="space-y-6">
       {pending && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <b>Verification pending.</b> Your college email ({String(u.college_email)}) isn&apos;t on an academic domain, so the team will review your college ID manually (usually 24–48 hours). Your QR pass appears once verified.
+          <b>Verification pending.</b> Your college email ({String(u.college_email)}) isn&apos;t on an academic domain, so the team will review your college ID manually (usually 24-48 hours). Your QR pass appears once verified.
         </div>
       )}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -65,7 +65,7 @@ export default async function MyPass() {
                 <Moon size={15} /> Night-concert pass · ₹{PRICES.night_concert}/night
               </div>
               <p className="mt-1 text-xs text-slate-600">Required for non-students at the Gymkhana concerts.</p>
-              <div className="mt-3">{kinds.has("night_concert") ? <span className="text-xs font-semibold text-emerald-700">✓ Added</span> : <ActionButton path="/api/me/pass" body={{ kind: "night_concert" }} label={`Buy · ₹${PRICES.night_concert} (demo, no charge)`} confirmText="Demo purchase — no real payment is taken. Continue?" />}</div>
+              <div className="mt-3">{kinds.has("night_concert") ? <span className="text-xs font-semibold text-emerald-700">✓ Added</span> : <ActionButton path="/api/me/pass" body={{ kind: "night_concert" }} label={`Buy · ₹${PRICES.night_concert} (demo, no charge)`} confirmText="Demo purchase: no real payment is taken. Continue?" />}</div>
             </div>
           )}
           <div className="rounded-xl bg-slate-50 p-4">
@@ -73,7 +73,7 @@ export default async function MyPass() {
               <Crown size={15} /> VIP pass · ₹{PRICES.vip}
             </div>
             <p className="mt-1 text-xs text-slate-600">Dedicated VIP entry lane at the Gymkhana and the front zone.</p>
-            <div className="mt-3">{kinds.has("vip") ? <span className="text-xs font-semibold text-emerald-700">✓ Added</span> : <ActionButton path="/api/me/pass" body={{ kind: "vip" }} label={`Upgrade · ₹${PRICES.vip} (demo, no charge)`} confirmText="Demo purchase — no real payment is taken. Continue?" />}</div>
+            <div className="mt-3">{kinds.has("vip") ? <span className="text-xs font-semibold text-emerald-700">✓ Added</span> : <ActionButton path="/api/me/pass" body={{ kind: "vip" }} label={`Upgrade · ₹${PRICES.vip} (demo, no charge)`} confirmText="Demo purchase: no real payment is taken. Continue?" />}</div>
           </div>
           {u.attendee_type === "student" && (
             <div className="rounded-xl bg-slate-50 p-4">

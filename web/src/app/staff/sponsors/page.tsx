@@ -28,13 +28,8 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Sponsorship — CampusFest 2025 pipeline"
-        description={
-          <>
-            Snapshot at end of {asOf} IST · {s.daysToEvent > 0 ? `${s.daysToEvent} days to the fest` : "after the fest"} · targets: <b>{g?.target_version ?? "none effective"}</b>. Brands, attempts, qualified brands and partnerships are different populations
-            and are never mixed.
-          </>
-        }
+        title="Sponsorship: CampusFest 2025 pipeline"
+        description={<>As of {asOf} · {g?.target_version ?? "no target"}</>}
         right={
           <Link href={`/staff/sponsors/pipeline?asOf=${asOf}`} className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white">
             Open pipeline →
@@ -46,7 +41,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Kpi label="Qualified brands" value={num(T.qualified_brands)} sub={g?.qualified_brands_goal ? `goal ${g.qualified_brands_goal} · ${pct(s.progress.qualified_vs_goal)}` : ""} progress={s.progress.qualified_vs_goal} tone={tone(s.progress.qualified_vs_goal)} />
         <Kpi label="Confirmed partnerships" value={num(T.confirmed)} sub={g?.confirmed_partnerships_goal ? `goal ${g.confirmed_partnerships_goal} · ${pct(s.progress.confirmed_vs_goal)}` : ""} progress={s.progress.confirmed_vs_goal} tone={tone(s.progress.confirmed_vs_goal)} />
-        <Kpi label="Confirmed value" value={inr(T.confirmed_value, { compact: true })} sub={`cash ${inr(T.confirmed_cash, { compact: true })} · in-kind ${inr(T.confirmed_in_kind, { compact: true })}`} hint="Reported partnership value — not cash received." />
+        <Kpi label="Confirmed value" value={inr(T.confirmed_value, { compact: true })} sub={`cash ${inr(T.confirmed_cash, { compact: true })} · in-kind ${inr(T.confirmed_in_kind, { compact: true })}`} hint="Reported partnership value: not cash received." />
         <Kpi
           label="Cash collected (recorded)"
           value={inr(T.cash_collected, { compact: true })}
@@ -58,7 +53,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card title="What matters right now" subtitle="From the same engine Cora uses">
+        <Card title="Key insights">
           <ul className="space-y-2 text-sm">
             {g?.confirmed_partnerships_goal && (
               <li>
@@ -72,7 +67,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
               </li>
             )}
             <li>
-              • Cash recorded {inr(T.cash_collected)} of {inr(T.confirmed_cash)} confirmed cash — outstanding {inr(T.cash_outstanding)}.
+              • Cash recorded {inr(T.cash_collected)} of {inr(T.confirmed_cash)} confirmed cash: outstanding {inr(T.cash_outstanding)}.
             </li>
             {T.median_days_to_confirm !== null && <li>• Median {T.median_days_to_confirm} days from opportunity to confirmation.</li>}
             {s.owners[0] && (
@@ -82,7 +77,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
             )}
           </ul>
         </Card>
-        <Card title="Brand funnel" subtitle="Distinct brands at each step (as of date)" className="lg:col-span-2">
+        <Card title="Brand funnel" className="lg:col-span-2">
           <div className="space-y-2">
             {s.funnel.map((f, i) => (
               <div key={f.stage} className="grid grid-cols-[104px_1fr_48px] items-center gap-2 sm:grid-cols-[180px_1fr_90px] sm:gap-3 text-sm">
@@ -146,10 +141,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
                       <div className="text-[10px] text-muted">{inr(c.confirmed_cash, { compact: true })} cash</div>
                     </td>
                     <td className="tabular pr-3 text-right">{inr(c.open_pipeline, { compact: true })}</td>
-                    <td className="pr-3">
-                      {v && <Badge kind={v.verdict}>{v.verdict}</Badge>}
-                      <div className="mt-1 max-w-[220px] text-[11px] text-muted">{v?.suggested_action}</div>
-                    </td>
+                    <td className="pr-3">{v && <span title={v.suggested_action}><Badge kind={v.verdict}>{v.verdict}</Badge></span>}</td>
                     <td>
                       {mode === "database" && v && (
                         <TaskButton
@@ -169,10 +161,10 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
       </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card title="Weekly activity & confirmed value" className="lg:col-span-2">
+        <Card title="Weekly activity" className="lg:col-span-2">
           <SponsorWeeklyChart data={s.weekly} />
         </Card>
-        <Card title="Owner workload" subtitle="Brands owned and live deals">
+        <Card title="Owner workload">
           <table className="w-full text-xs">
             <thead className="text-left text-muted">
               <tr>
@@ -195,7 +187,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-muted">Brand ownership comes from the brand record; deal ownership from the latest opportunity version.</p>
+
         </Card>
       </div>
 
@@ -237,7 +229,9 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
           {mode === "database" && <SponsorTargetForm current={{ q: g?.qualified_brands_goal ?? null, c: g?.confirmed_partnerships_goal ?? null }} />}
         </Card>
         <Card title="Definitions">
-          <dl className="scroll-thin max-h-72 space-y-1.5 overflow-y-auto text-[11px]">
+          <details className="text-[11px]">
+          <summary className="cursor-pointer select-none text-xs font-medium text-muted">Show definitions</summary>
+          <dl className="scroll-thin mt-2 max-h-72 space-y-1.5 overflow-y-auto">
             {Object.entries(SPONSOR_DEFINITIONS).map(([k, v]) => (
               <div key={k}>
                 <dt className="font-mono text-slate-800">{k}</dt>
@@ -249,6 +243,7 @@ export default async function SponsorsPage({ searchParams }: { searchParams: Pro
               <dd className="text-slate-600">{CASH_ASSUMPTION}</dd>
             </div>
           </dl>
+          </details>
         </Card>
       </div>
     </div>

@@ -220,6 +220,7 @@ User insight (IIT‑B student, the author):
 - Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Recharts, lucide-react, zod, qrcode
 - `postgres` (postgres.js), `@google/genai`, Vitest
 - Hosting: Supabase Postgres (free) and Vercel Hobby (free), with Vercel Web Analytics (free tier)
+- Photos: Unsplash (free licence, no attribution required), bundled under `web/public/img`
 - Python with pandas for the independent verification of the dataset numbers and the xlsx → JSON conversion
 - Built with Claude Code as a pair programmer. All metric logic was verified against an independent pandas calculation, and the tests are in the repo.
 

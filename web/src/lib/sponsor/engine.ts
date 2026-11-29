@@ -111,7 +111,7 @@ export const SPONSOR_DEFINITIONS: Record<string, string> = {
   qualified_brands: "Brands whose latest qualification version on/before the cutoff is 'qualified' (full-state history, never summed).",
   opportunity_stage: "Each opportunity's latest opportunity_history version on/before the cutoff.",
   confirmed_partnerships: "Opportunities whose as-of stage is partner_confirmed (a brand can have more than one).",
-  confirmed_value: "Sum of confirmed_value_inr on confirmed opportunities — a reported amount, NOT cash received. Split by support_type (cash vs in_kind).",
+  confirmed_value: "Sum of confirmed_value_inr on confirmed opportunities: a reported amount, NOT cash received. Split by support_type (cash vs in_kind).",
   open_pipeline: "Proposed value of opportunities in prospecting / contacted / proposal_sent / negotiating.",
   weighted_pipeline: "Open pipeline × assumed stage win probabilities (prospecting 10%, contacted 20%, proposal 40%, negotiating 65%).",
   cash_collected: "Payments recorded in the Growth Center (sp_payments) on/before the cutoff. The source dataset has no receipts.",
@@ -271,7 +271,7 @@ export function buildSponsorSnapshot(raw: SponsorRaw, asOf: string): SponsorSnap
   const daysToConfirm: number[] = [];
   const owners = new Map<string, { owner_id: string; owner_name: string; brands: number; open_opps: number; confirmed: number; confirmed_value: number }>();
   const ow = (id: string | null, name: string | null) => {
-    const k = id ?? "—";
+    const k = id ?? "-";
     if (!owners.has(k)) owners.set(k, { owner_id: k, owner_name: name ?? k, brands: 0, open_opps: 0, confirmed: 0, confirmed_value: 0 });
     return owners.get(k)!;
   };

@@ -3,7 +3,7 @@ import { handle } from "@/lib/route";
 
 export const maxDuration = 60;
 
-/** Times a cheap count on every table — for diagnosing slow or stuck database connections. */
+/** Times a cheap count on every table: for diagnosing slow or stuck database connections. */
 export async function GET() {
   return handle(async () => {
     if (!hasDb()) return { configured: false };

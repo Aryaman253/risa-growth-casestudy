@@ -62,7 +62,7 @@ export function HelpChat({ suggestions, embedded = false }: { suggestions: strin
               {m.role === "assistant" && m.covered === false && m.question && (
                 <div className="mt-2 border-t border-slate-200 pt-2 text-xs">
                   {sent[i] ? (
-                    <span className="text-emerald-700">Sent to the fest team — they&apos;ll follow up.</span>
+                    <span className="text-emerald-700">Sent to the fest team: they&apos;ll follow up.</span>
                   ) : (
                     <div className="space-y-1.5">
                       <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Email or phone (optional)" className="w-full rounded border border-slate-300 bg-white px-2 py-1" />

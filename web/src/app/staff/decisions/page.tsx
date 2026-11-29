@@ -25,7 +25,7 @@ export default async function DecisionsPage({ searchParams }: { searchParams: Pr
     <div className="space-y-5">
       <PageHeader
         title="Decision board"
-        description={`Scale / keep / fix / stop for each campaign as of ${asOf}, using ${s.phase === "post-event" ? "cost per verified attendee" : "cost per confirmed registrant"} vs the portfolio and an impact-weighted bottleneck. Every verdict shows its evidence; thresholds are fixed and listed below.`}
+        description={`As of ${asOf} · ${s.phase === "post-event" ? "₹ per verified attendee" : "₹ per confirmed registrant"} vs portfolio`}
       />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
         {COLUMNS.map((col) => {
@@ -33,10 +33,12 @@ export default async function DecisionsPage({ searchParams }: { searchParams: Pr
           return (
             <div key={col.v} className="rounded-xl border border-line bg-panel p-3">
               <div className="mb-2 flex items-center justify-between">
-                <Badge kind={col.v}>{col.title}</Badge>
+                <span title={col.blurb}>
+                  <Badge kind={col.v}>{col.title}</Badge>
+                </span>
                 <span className="text-xs text-muted">{items.length}</span>
               </div>
-              <p className="mb-2 text-[11px] text-muted">{col.blurb}</p>
+
               <div className="space-y-2">
                 {items.map((c) => (
                   <div key={c.campaign_id} className="rounded-lg border border-line bg-white p-2.5 text-xs shadow-sm">
@@ -44,10 +46,9 @@ export default async function DecisionsPage({ searchParams }: { searchParams: Pr
                       {c.campaign_name}
                     </Link>
                     <div className="mt-0.5 text-muted">
-                      {inr(c.cost)} vs {inr(c.portfolio_cost)} · index {c.cost_index?.toFixed(2) ?? "—"}
+                      {inr(c.cost)} vs {inr(c.portfolio_cost)} · index {c.cost_index?.toFixed(2) ?? "-"}
                     </div>
-                    {c.bottleneck && <div className="mt-1 text-slate-600">Bottleneck: {c.bottleneck.stage}</div>}
-                    <div className="mt-1.5 text-slate-700">{c.suggested_action}</div>
+                    {c.bottleneck && <div className="mt-1 text-slate-600">Weak spot: {c.bottleneck.stage.replace(" (show rate)", "")}</div>}
                     {mode === "database" && (
                       <div className="mt-2">
                         <TaskButton
@@ -75,32 +76,32 @@ export default async function DecisionsPage({ searchParams }: { searchParams: Pr
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card title="Budget reallocation what-if" subtitle="Directional estimate using the same costs as the board" className="lg:col-span-2">
+        <Card title="What if we move budget?" className="lg:col-span-2">
           <Simulator snapshot={s} defaultFrom={worst?.campaign_id} defaultTo={best?.campaign_id} />
         </Card>
         <Card title="Decision rules">
-          <ul className="space-y-1.5 text-xs text-slate-700">
+          <ul className="space-y-1 text-xs text-slate-700">
             <li>
-              <b>Scale</b>: cost index ≤ {THRESHOLDS.scaleIfCostIndexAtMost} and no person-level stage more than {Math.round(((1 - THRESHOLDS.stageGapFlag) / 2) * 100)}% below portfolio.
+              <b>Scale</b> cost ≤ {THRESHOLDS.scaleIfCostIndexAtMost}× avg
             </li>
             <li>
-              <b>Stop / cap</b>: cost index ≥ {THRESHOLDS.stopIfCostIndexAtLeast}.
+              <b>Stop</b> cost ≥ {THRESHOLDS.stopIfCostIndexAtLeast}× avg
             </li>
             <li>
-              <b>Fix</b>: a person-level stage loses attendees vs portfolio rates (identified→registered, registered→confirmed, confirmed→attended).
+              <b>Fix</b> a stage loses attendees vs avg
             </li>
             <li>
-              <b>Not enough evidence</b>: fewer than {THRESHOLDS.minRegistrantsForVerdict} registrants.
+              <b>Wait</b> under {THRESHOLDS.minRegistrantsForVerdict} registrants
             </li>
-            <li>Bottleneck = stage losing the most attendees vs portfolio rates (impact-weighted). Anonymous stages (CTR, form starts) are only used if no person-level stage is behind.</li>
-            <li>Pre-event, show rate is unobservable, so costs use confirmed registrants — no later outcomes are used.</li>
           </ul>
-          <div className="mt-3 text-xs font-semibold text-muted">Known gaps the data can&apos;t close</div>
-          <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-muted">
-            {d.gaps.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
+          <details className="mt-3 text-xs text-muted">
+            <summary className="cursor-pointer select-none font-medium">What the data can&apos;t tell us</summary>
+            <ul className="mt-1 list-disc space-y-1 pl-4">
+              {d.gaps.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
+          </details>
         </Card>
       </div>
     </div>

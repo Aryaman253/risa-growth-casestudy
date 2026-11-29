@@ -14,39 +14,55 @@ export interface IslandItem {
 }
 
 const TONES = {
-  indigo: "bg-indigo-500 text-white",
-  emerald: "bg-emerald-500 text-white",
-  orange: "bg-gradient-to-r from-orange-500 to-pink-500 text-white",
+  indigo: "bg-indigo-500",
+  emerald: "bg-emerald-500",
+  orange: "bg-gradient-to-r from-orange-500 to-pink-500",
 };
 
-/** Floating bottom navigation for phones. The active page expands to show its label. */
+/**
+ * Full-width floating navigation for phones. Every slot has a fixed width, so the island never resizes;
+ * a single highlight pill slides to the active slot.
+ */
 export function BottomIsland({ items, tone, suffix = "" }: { items: IslandItem[]; tone: keyof typeof TONES; suffix?: string }) {
   const pathname = usePathname();
   const isActive = (i: IslandItem) => {
     const path = i.href.split("#")[0].split("?")[0];
     return i.exact ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
   };
+  // most specific match wins (e.g. /me/profile over /me)
+  const activeIdx = items.reduce((best, it, idx) => (isActive(it) && (best < 0 || it.href.length > items[best].href.length) ? idx : best), -1);
+  const n = items.length;
+
   return (
     <nav
       aria-label="Primary"
-      className="fixed bottom-3 left-3 z-40 flex items-center gap-1 rounded-full border border-white/10 bg-slate-900/90 p-1.5 shadow-2xl shadow-slate-900/30 backdrop-blur-md md:hidden"
-      style={{ paddingBottom: "calc(0.375rem + env(safe-area-inset-bottom) * 0.5)" }}
+      className="fixed inset-x-3 bottom-3 z-40 rounded-[22px] border border-white/10 bg-slate-900/92 p-1.5 shadow-2xl shadow-slate-900/30 backdrop-blur-md md:hidden"
+      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
-      {items.map((i) => {
-        const active = isActive(i);
-        return (
-          <Link
-            key={i.href + i.label}
-            href={i.href.includes("#") ? i.href : `${i.href}${suffix}`}
-            aria-label={i.label}
-            aria-current={active ? "page" : undefined}
-            className={clsx("flex h-11 items-center justify-center gap-1.5 rounded-full transition-all duration-300", active ? `${TONES[tone]} px-3.5` : "w-11 text-slate-300 active:bg-white/10")}
-          >
-            <i.icon size={19} strokeWidth={active ? 2.4 : 2} />
-            {active && <span className="whitespace-nowrap text-xs font-semibold">{i.label}</span>}
-          </Link>
-        );
-      })}
+      <div className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        {activeIdx >= 0 && (
+          <span
+            aria-hidden
+            className={clsx("absolute inset-y-0 left-0 rounded-[16px] shadow-lg transition-transform duration-300 ease-out", TONES[tone])}
+            style={{ width: `${100 / n}%`, transform: `translateX(${activeIdx * 100}%)` }}
+          />
+        )}
+        {items.map((i, idx) => {
+          const active = idx === activeIdx;
+          return (
+            <Link
+              key={i.href + i.label}
+              href={i.href.includes("#") || i.href.includes("?") ? i.href : `${i.href}${suffix}`}
+              aria-label={i.label}
+              aria-current={active ? "page" : undefined}
+              className={clsx("relative z-10 flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-[16px] transition-colors duration-200", active ? "text-white" : "text-slate-400 active:text-white")}
+            >
+              <i.icon size={19} strokeWidth={active ? 2.4 : 2} />
+              <span className="max-w-full truncate px-1 text-[10px] font-medium leading-none">{i.label}</span>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

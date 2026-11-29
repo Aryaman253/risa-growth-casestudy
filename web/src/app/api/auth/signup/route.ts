@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     await ensureAuthTables();
     const sql = db();
     const exists = await sql`select 1 from app_users where lower(email) = ${b.email.toLowerCase()}`;
-    if (exists.length) throw new Error("An account with this email already exists — log in instead");
+    if (exists.length) throw new Error("An account with this email already exists: log in instead");
     let verification = "not_required";
     if (b.attendee_type === "student") {
       if (!b.college || !b.college_email) throw new Error("College name and college email are required for a free student pass");

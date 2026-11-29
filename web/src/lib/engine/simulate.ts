@@ -37,7 +37,7 @@ export function simulateReallocation(s: Snapshot, fromId: string, toId: string, 
   const warnings: string[] = [];
   const moved = Math.min(amount, Math.max(0, f.spend));
   if (moved < amount) warnings.push(`${f.campaign_name} only has ${Math.round(f.spend)} net spend to date; capped the move at that.`);
-  if (f.registrants < 50 || t.registrants < 50) warnings.push("One campaign has fewer than 50 registrants — cost estimates are noisy.");
+  if (f.registrants < 50 || t.registrants < 50) warnings.push("One campaign has fewer than 50 registrants: cost estimates are noisy.");
   const tMarg = tc !== null && t.spend > 0 ? tc * (1 + diminishing * (moved / t.spend) / 2) : null;
   const lost = fc ? moved / fc : 0;
   const gained = tMarg ? moved / tMarg : 0;

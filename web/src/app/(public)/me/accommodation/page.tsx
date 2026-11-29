@@ -45,7 +45,7 @@ export default async function Accommodation() {
             <p className="mt-3 text-sm text-amber-700">Accommodation opens once your student verification is complete.</p>
           ) : (
             <div className="mt-4">
-              <ActionButton path="/api/me/accommodation" label={`Book 2 nights · ₹${PRICES.accommodation_2n} (demo, no charge)`} confirmText="Demo booking — no real payment is taken. Continue?" />
+              <ActionButton path="/api/me/accommodation" label={`Book 2 nights · ₹${PRICES.accommodation_2n} (demo, no charge)`} confirmText="Demo booking: no real payment is taken. Continue?" />
             </div>
           )}
           <p className="mt-4 text-xs text-slate-500">Coming with your college group? Your contingent leader can book for the whole group.</p>
