@@ -4,7 +4,7 @@ import { runCopilot } from "@/lib/copilot/run";
 import { handle, staffActor } from "@/lib/route";
 import { parseAsOf } from "@/lib/context";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const S = z.object({
   asOf: z.string().optional(),

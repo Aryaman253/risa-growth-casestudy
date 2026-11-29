@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { FAQ, INTERNAL_TOPICS, INTERNAL_TOPIC_REPLY } from "@/lib/help-faq";
 import { handle } from "@/lib/route";
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
         const res = await ai.models.generateContent({
           model,
           contents: messages.slice(-8).map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-          config: { systemInstruction: SYS, temperature: 0.1, responseMimeType: "application/json" },
+          config: { systemInstruction: SYS, temperature: 0.1, responseMimeType: "application/json", httpOptions: { timeout: 20000 }, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } },
         });
         const parsed = JSON.parse(res.text ?? "{}");
         const answer = String(parsed.answer ?? "");

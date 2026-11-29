@@ -1,4 +1,4 @@
-import { GoogleGenAI, type Content } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, type Content, type GenerateContentConfig } from "@google/genai";
 import { runTool, TOOL_DECLARATIONS, type Proposal, type ToolContext } from "./tools";
 
 export interface ChatMessage {
@@ -46,30 +46,55 @@ function geminiModels(): string[] {
 
 function isRetryable(e: unknown) {
   const msg = String((e as Error)?.message ?? e);
-  return /429|RESOURCE_EXHAUSTED|quota|rate|503|UNAVAILABLE|overloaded|404|NOT_FOUND|not found|500|INTERNAL|deadline/i.test(msg);
+  return /429|RESOURCE_EXHAUSTED|quota|rate|503|UNAVAILABLE|overloaded|404|NOT_FOUND|not found|no longer available|500|INTERNAL|deadline|timeout|timed out|abort/i.test(msg);
 }
 
 const MAX_STEPS = 8;
+const CALL_TIMEOUT_MS = 25000;
+const TOTAL_BUDGET_MS = 95000;
 
 async function runGemini(messages: ChatMessage[], ctx: ToolContext, sys: string): Promise<CopilotReply> {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
   const models = geminiModels();
+  const started = Date.now();
   let lastErr: unknown = null;
   for (const model of models) {
+    if (Date.now() - started > TOTAL_BUDGET_MS - CALL_TIMEOUT_MS) break;
     const trace: CopilotReply["trace"] = [];
     ctx.proposals.length = 0;
     const contents: Content[] = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+    let thinking = true;
     try {
       for (let step = 0; step < MAX_STEPS; step++) {
-        const res = await ai.models.generateContent({
-          model,
-          contents,
-          config: { systemInstruction: sys, temperature: 0.2, tools: [{ functionDeclarations: TOOL_DECLARATIONS }] },
-        });
+        if (Date.now() - started > TOTAL_BUDGET_MS) {
+          return { reply: "I ran out of time before finishing this analysis. The lookups I completed are listed under Evidence — try asking a narrower question.", trace, proposals: [...ctx.proposals], model };
+        }
+        const config: GenerateContentConfig = {
+          systemInstruction: sys,
+          temperature: 0.2,
+          tools: [{ functionDeclarations: TOOL_DECLARATIONS }],
+          httpOptions: { timeout: CALL_TIMEOUT_MS },
+          ...(thinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
+        };
+        const t0 = Date.now();
+        let res;
+        try {
+          res = await ai.models.generateContent({ model, contents, config });
+        } catch (e) {
+          // Some models don't accept a thinking level: retry the same step without it.
+          if (thinking && /thinking/i.test(String((e as Error)?.message))) {
+            thinking = false;
+            step--;
+            continue;
+          }
+          throw e;
+        }
+        const llmMs = Date.now() - t0;
         const calls = res.functionCalls ?? [];
         const cand = res.candidates?.[0]?.content;
         if (!calls.length) {
           const text = (res.text ?? "").trim();
+          trace.push({ name: "answer", args: {}, summary: `model ${llmMs} ms` });
           return { reply: text || "I couldn't produce an answer from the data. Please rephrase the question.", trace, proposals: [...ctx.proposals], model };
         }
         if (cand) contents.push(cand);
@@ -78,9 +103,10 @@ async function runGemini(messages: ChatMessage[], ctx: ToolContext, sys: string)
           const name = fc.name ?? "";
           const args = (fc.args ?? {}) as Record<string, unknown>;
           let response: Record<string, unknown>;
+          const tt = Date.now();
           try {
             const out = await runTool(name, args, ctx);
-            trace.push({ name, args, summary: out.summary });
+            trace.push({ name, args, summary: `${out.summary} · model ${llmMs} ms, tool ${Date.now() - tt} ms` });
             response = { result: out.result };
           } catch (e) {
             const msg = (e as Error).message;
