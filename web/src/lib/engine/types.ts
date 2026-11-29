@@ -41,6 +41,8 @@ export interface CampaignRow {
   status: string;
   budget_inr: number | null;
   notes: string | null;
+  /** Team override of the Decision board verdict; null = follow the rule. */
+  decision?: string | null;
 }
 
 export interface DailyRow {

@@ -62,6 +62,8 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
   const router = useRouter();
   const asOf = params.get("asOf") ?? "2025-04-20";
   const showAsOf = !pathname.startsWith("/staff/plan");
+  // Plan and Data & Audit are reference pages: no bottom island there on phones.
+  const noIsland = ["/staff/plan", "/staff/data"].some((p) => pathname.startsWith(p));
   const [drawer, setDrawer] = useState(false);
 
   // Track: decided by the page; shared pages (tasks, data, plan) keep the last track used.
@@ -180,7 +182,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 p-3 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:p-4 md:p-6 md:pb-28">{children}</main>
+        <main className={clsx("mx-auto w-full max-w-[1400px] flex-1 p-3 sm:p-4 md:p-6 md:pb-28", noIsland ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))]" : "pb-[calc(8rem+env(safe-area-inset-bottom))]")}>{children}</main>
       </div>
 
       {/* ---------- Mobile drawer ---------- */}
@@ -257,8 +259,8 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
       </div>
 
       <LogoutDialog variant="staff" open={confirmLogout} onClose={() => setConfirmLogout(false)} />
-      <BottomIsland items={ISLAND[track]} tone={track === "sponsors" ? "emerald" : "indigo"} suffix={`?asOf=${asOf}`} />
-      <ChatDock who="cora" title="Cora" subtitle="Staff growth copilot · grounded in live data" greeting="Hey, I’m Cora, your AI crew-mate. Ask me about any number here.">
+      {!noIsland && <BottomIsland items={ISLAND[track]} tone={track === "sponsors" ? "emerald" : "indigo"} suffix={`?asOf=${asOf}`} />}
+      <ChatDock who="cora" lowered={noIsland} title="Cora" subtitle="Staff growth copilot · grounded in live data" greeting="Hey, I’m Cora, your AI crew-mate. Ask me about any number here.">
         <CoraChat asOf={asOf} />
       </ChatDock>
     </div>

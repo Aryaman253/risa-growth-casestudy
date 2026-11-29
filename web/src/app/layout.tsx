@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
+import { NavProgress } from "@/components/NavProgress";
 import "./globals.css";
 
 /** viewport-fit=cover lets the page draw behind the Android gesture bar / iOS home indicator; fixed UI uses env(safe-area-inset-bottom). */
@@ -16,6 +18,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className="antialiased">
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         {children}
         <Analytics />
       </body>

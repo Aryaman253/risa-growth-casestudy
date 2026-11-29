@@ -31,7 +31,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
           </div>
         </Card>
         <Card title="Targets (versioned)" subtitle="A new version applies from its effective time; earlier snapshots keep the old one" className="lg:col-span-2">
-          <table className="mb-3 w-full text-xs">
+          <div className="scroll-thin -mx-1 overflow-x-auto px-1"><table className="min-w-[540px] mb-3 w-full text-xs">
             <thead className="text-left text-muted">
               <tr>
                 <th className="py-1">Version</th>
@@ -54,7 +54,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           {st.initialized && <TargetForm current={(s.target ?? {}) as unknown as Record<string, number | null>} />}
         </Card>
       </div>

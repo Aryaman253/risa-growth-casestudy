@@ -22,6 +22,7 @@ export const CampaignSchema = z.object({
   status: z.enum(["active", "paused", "stopped", "planned"]).optional(),
   budget_inr: z.coerce.number().int().min(0).nullish(),
   notes: z.string().max(2000).nullish(),
+  decision: z.enum(["scale", "keep", "fix", "stop", "insufficient-evidence", ""]).nullish(),
 });
 
 export const DailySchema = z.object({

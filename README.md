@@ -2,7 +2,29 @@
 
 **Author:** Aryaman Pillai · **Challenge:** A, Attendee Growth · **City:** Mumbai · **Host:** IIT Bombay · **Fest:** CampusFest 2027 (2 days, 10–11 April 2027)
 
-**Live app:** https://risa-campusfest-2027.vercel.app · **Code:** https://github.com/Aryaman253/risa-growth-casestudy · Demo logins are in section 2.
+**Live app:** https://risa-campusfest-2027.vercel.app · **Code:** https://github.com/Aryaman253/risa-growth-casestudy
+
+## ▶ Start here (for judges)
+
+**Open https://risa-campusfest-2027.vercel.app on a phone or a laptop.** The whole product is responsive and was tested on phones (320–412 px wide, iPhone and Android) and desktops: phones get a bottom navigation island and card layouts; desktops get a sidebar and full tables.
+
+| Who | Email | Password |
+|---|---|---|
+| Staff (Growth Center) | `aryaman@campusfest.team` | `campusfest2027` |
+| Student (attendee portal) | `demo.student@iitb.ac.in` | `cupa2027` |
+
+The login page also has a **Fill demo credentials** button. Staff sign in through **I'm on the fest team** on the home page, or the **Staff** tab on the sign-in page.
+
+**A 5-minute tour**
+1. **Home page:** the orange mascot is **Cupa**, the visitor help bot. Ask it anything a visitor would ("how much does it cost?").
+2. **Sign in as staff** → **Overview**: the attendee funnel for the 2025 data. The **Data as of** date (top bar) replays any day; earlier dates never see later outcomes.
+3. **Campaigns → Decisions**: scale / change / stop verdicts with visible thresholds, a budget what-if, and drag-and-drop to record a team decision.
+4. **Bets**: the five ranked 2027 ideas (Slides 2 and 3) with live early signals and a 2025 back-test.
+5. **Cora** (purple mascot, bottom-right) → **Guided demo**: diagnose → follow-up → what-if → bet signal → task drafted and confirmed → a question the data can't answer.
+6. **Tasks**: drag cards between columns; filter by owner, overdue, priority or AI-created.
+7. **2027 Plan**: the Slide 1 model (audiences, funnel, capacity, bottom-up P&L), every input editable. **Sponsorship**: the Challenge B pipeline in the same app.
+8. **Data & Audit → Reset** restores the original dataset at any time.
+
 
 This repo holds the working product: an analytics dashboard, a campaign and task manager, the embedded staff copilot **Cora**, and the visitor help bot **Cupa**. It also holds the research and the model behind the 3‑slide strategy.
 

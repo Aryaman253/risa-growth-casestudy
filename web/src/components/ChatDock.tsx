@@ -12,7 +12,7 @@ import { CoraFace, CupaFace } from "./Mascots";
 /** Storage flags for the one-time greeting. Cupa: once per visit (session). Cora: once per login (cleared on logout). */
 export const GREET_KEYS = { cupa: "cf_greeted_cupa", cora: "cf_greeted_cora" } as const;
 
-export function ChatDock({ who, title, subtitle, greeting, children }: { who: "cora" | "cupa"; title: string; subtitle: string; greeting?: string; children: ReactNode }) {
+export function ChatDock({ who, title, subtitle, greeting, lowered = false, children }: { who: "cora" | "cupa"; title: string; subtitle: string; greeting?: string; lowered?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   const [greet, setGreet] = useState(false);
@@ -66,7 +66,7 @@ export function ChatDock({ who, title, subtitle, greeting, children }: { who: "c
       </div>
 
       {greet && !open && greeting && (
-        <div className="greet-pop fixed bottom-[calc(6.1rem+env(safe-area-inset-bottom))] right-[4.6rem] z-50 max-w-[min(250px,calc(100vw-6rem))] md:bottom-8 md:right-[6.25rem]">
+        <div className={clsx("greet-pop fixed right-[4.6rem] z-50 max-w-[min(250px,calc(100vw-6rem))] md:bottom-8 md:right-[6.25rem]", lowered ? "bottom-[calc(1.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(6.1rem+env(safe-area-inset-bottom))]")}>
           <div className={clsx("relative rounded-2xl rounded-br-md border bg-white py-2 pl-3 pr-7 text-[13px] leading-snug text-ink shadow-xl", who === "cora" ? "border-violet-200" : "border-orange-200")}>
             <button
               className="text-left"
@@ -91,7 +91,7 @@ export function ChatDock({ who, title, subtitle, greeting, children }: { who: "c
           setSeen(true);
           setGreet(false);
         }}
-        className={clsx("group fixed bottom-[calc(5.6rem+env(safe-area-inset-bottom))] right-4 z-50 md:bottom-5 md:right-6", open && "max-md:hidden")}
+        className={clsx("group fixed right-4 z-50 md:bottom-5 md:right-6", lowered ? "bottom-[calc(1rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.6rem+env(safe-area-inset-bottom))]", open && "max-md:hidden")}
         aria-label={open ? `Close ${title}` : `Open ${title}`}
         title={open ? "Close" : `Chat with ${title}`}
       >

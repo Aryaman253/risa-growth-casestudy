@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { Badge, Card, PageHeader } from "@/components/ui";
-import { TaskButton } from "@/components/forms";
+import { DecisionBoard } from "@/components/DecisionBoard";
 import { Simulator } from "@/components/Simulator";
 import { getContext, parseAsOf } from "@/lib/context";
 import { THRESHOLDS, type Verdict } from "@/lib/engine/diagnose";
@@ -27,53 +26,34 @@ export default async function DecisionsPage({ searchParams }: { searchParams: Pr
         title="Decision board"
         description={`As of ${asOf} · ${s.phase === "post-event" ? "₹ per verified attendee" : "₹ per confirmed registrant"} vs portfolio`}
       />
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
-        {COLUMNS.map((col) => {
-          const items = d.campaigns.filter((c) => c.verdict === col.v);
-          return (
-            <div key={col.v} className="rounded-xl border border-line bg-panel p-3">
-              <div className="mb-2 flex items-center justify-between">
-                <span title={col.blurb}>
-                  <Badge kind={col.v}>{col.title}</Badge>
-                </span>
-                <span className="text-xs text-muted">{items.length}</span>
-              </div>
-
-              <div className="space-y-2">
-                {items.map((c) => (
-                  <div key={c.campaign_id} className="rounded-lg border border-line bg-white p-2.5 text-xs shadow-sm">
-                    <Link href={`/staff/campaigns/${c.campaign_id}?asOf=${asOf}`} className="text-sm font-medium hover:text-brand">
-                      {c.campaign_name}
-                    </Link>
-                    <div className="mt-0.5 text-muted">
-                      {inr(c.cost)} vs {inr(c.portfolio_cost)} · index {c.cost_index?.toFixed(2) ?? "-"}
-                    </div>
-                    {c.bottleneck && <div className="mt-1 text-slate-600">Weak spot: {c.bottleneck.stage.replace(" (show rate)", "")}</div>}
-                    {mode === "database" && (
-                      <div className="mt-2">
-                        <TaskButton
-                          label="Task"
-                          className="rounded-md border border-line px-2 py-0.5 text-[11px] hover:bg-slate-50"
-                          campaigns={campaigns}
-                          draft={{
-                            title: `${c.verdict.toUpperCase()}: ${c.campaign_name}`,
-                            description: c.suggested_action,
-                            campaign_id: c.campaign_id,
-                            owner_id: raw.campaigns.find((k) => k.campaign_id === c.campaign_id)?.owner_id,
-                            priority: c.verdict === "stop" || c.verdict === "fix" ? "high" : "medium",
-                            evidence: c.evidence.join(" "),
-                            source: "decision_board",
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
+      <DecisionBoard
+        asOf={asOf}
+        editable={mode === "database"}
+        campaigns={campaigns}
+        columns={COLUMNS.map((c) => ({ v: c.v, title: c.title, blurb: c.blurb }))}
+        cards={d.campaigns.map((c) => {
+          const row = raw.campaigns.find((k) => k.campaign_id === c.campaign_id);
+          const decision = row?.decision && COLUMNS.some((x) => x.v === row.decision) ? row.decision : null;
+          const verdict = decision ?? c.verdict;
+          return {
+            id: c.campaign_id,
+            name: c.campaign_name,
+            rule: c.verdict,
+            decision,
+            costLine: `${inr(c.cost)} vs ${inr(c.portfolio_cost)} · index ${c.cost_index?.toFixed(2) ?? "-"}`,
+            weakSpot: c.bottleneck ? c.bottleneck.stage.replace(" (show rate)", "") : null,
+            task: {
+              title: `${verdict.toUpperCase()}: ${c.campaign_name}`,
+              description: c.suggested_action,
+              campaign_id: c.campaign_id,
+              owner_id: row?.owner_id,
+              priority: verdict === "stop" || verdict === "fix" ? "high" : "medium",
+              evidence: c.evidence.join(" "),
+              source: "decision_board",
+            },
+          };
         })}
-      </div>
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="What if we move budget?" className="lg:col-span-2">

@@ -137,6 +137,7 @@ export function normalize(t: RawTables): RawData {
     status: String(r.status ?? "active"),
     budget_inr: numOrNull(r.budget_inr),
     notes: str(r.notes),
+    decision: str(r.decision),
   }));
 
   const daily: DailyRow[] = dedupe(

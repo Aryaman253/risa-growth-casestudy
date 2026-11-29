@@ -1,6 +1,6 @@
 "use client";
 
-import { BedDouble, CalendarDays, HelpCircle, Home, LayoutDashboard, LogIn, Ticket, UserRound } from "lucide-react";
+import { BedDouble, CalendarDays, HelpCircle, Home, LayoutDashboard, Ticket, UserRound } from "lucide-react";
 import { BottomIsland, type IslandItem } from "./BottomIsland";
 
 export function PublicIsland({ role }: { role: "staff" | "attendee" | null }) {
@@ -25,7 +25,6 @@ export function PublicIsland({ role }: { role: "staff" | "attendee" | null }) {
             { href: "/events", label: "Events", icon: CalendarDays },
             { href: "/signup", label: "Get pass", icon: Ticket },
             { href: "/help", label: "Help", icon: HelpCircle },
-            { href: "/login?role=attendee", label: "Log in", icon: LogIn },
           ];
   return <BottomIsland items={items} tone="orange" />;
 }

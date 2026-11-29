@@ -138,12 +138,21 @@ export function getLastDbError() {
   return lastDbError;
 }
 
+let decisionColumnReady = false;
+/** Older databases predate the Decision board override column: add it once. */
+async function ensureDecisionColumn(sql: ReturnType<typeof db>) {
+  if (decisionColumnReady) return;
+  await sql`alter table campaigns add column if not exists decision text`;
+  decisionColumnReady = true;
+}
+
 async function loadFromDb(sql: ReturnType<typeof db>): Promise<RawData> {
   const q = <T,>(label: string, p: Promise<T>) => withTimeout(p, 25000, label);
   // Sequential on purpose: one query at a time through the transaction pooler.
   const event = await q("event", sql`select * from event`);
   const targets = await q("targets", sql`select * from targets order by effective_at, row_id`);
   const team = await q("team", sql`select * from team order by owner_id`);
+  await ensureDecisionColumn(sql);
   const campaigns = await q("campaigns", sql`select * from campaigns order by campaign_id`);
   const daily = await q("daily_marketing", sql`select row_id, activity_id, campaign_id, campaign_name, owner_id, activity_date::text as activity_date, impressions, clicks, reported_reach, landing_page_sessions, registration_starts, marketing_spend_inr, platform, origin from daily_marketing order by row_id`);
   const people = await q("people", sql`select person_id, person_name, person_type, first_seen_at, first_touch_source, first_campaign_id, first_campaign_name, owner_id from people order by row_id`);
@@ -232,9 +241,10 @@ export async function deleteTask(id: number, actor: string) {
   await audit(actor, "delete", "task", String(id), {});
 }
 
-const CAMPAIGN_FIELDS = ["campaign_name", "channel", "target_audience", "objective", "owner_id", "planned_start_at", "planned_end_at", "status", "budget_inr", "notes"];
+const CAMPAIGN_FIELDS = ["campaign_name", "channel", "target_audience", "objective", "owner_id", "planned_start_at", "planned_end_at", "status", "budget_inr", "notes", "decision"];
 export async function upsertCampaign(c: Row, actor: string) {
   const sql = requireDb();
+  await ensureDecisionColumn(sql);
   const p: Row = Object.fromEntries(Object.entries(c).filter(([k]) => CAMPAIGN_FIELDS.includes(k)).map(([k, v]) => [k, v === "" ? null : v]));
   if (p.owner_id) {
     const o = await sql`select owner_name from team where owner_id = ${p.owner_id as string}`;

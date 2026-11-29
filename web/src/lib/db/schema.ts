@@ -39,7 +39,8 @@ create table if not exists campaigns (
   -- management fields added by the Growth Center (not in the source pack)
   status text not null default 'active',
   budget_inr integer,
-  notes text
+  notes text,
+  decision text -- team override of the Decision board verdict (null = follow the rule)
 );
 
 create table if not exists daily_marketing (

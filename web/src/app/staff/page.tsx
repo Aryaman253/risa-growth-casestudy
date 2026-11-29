@@ -141,11 +141,12 @@ function SpendKpi({ spend, budget, share }: { spend: number; budget: number | nu
   const p = share === null ? null : Math.max(0, Math.min(1, share));
   const C = 2 * Math.PI * 26;
   return (
-    <div className="col-span-2 flex items-center justify-between gap-4 rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-1 lg:block">
+    <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-1 lg:block">
       <div className="min-w-0 lg:w-full">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted">Spend</div>
-        <div className="tabular mt-1 text-2xl font-semibold">{inr(spend, { compact: true })}</div>
-        {budget ? <div className="mt-0.5 text-xs text-muted">of {inr(budget, { compact: true })} budget</div> : null}
+        <div className="text-sm font-medium uppercase tracking-wide text-muted lg:text-xs">Spend</div>
+        <div className="tabular mt-1 text-4xl font-semibold lg:text-2xl">{inr(spend, { compact: true })}</div>
+        {budget ? <div className="mt-1 text-base text-muted lg:mt-0.5 lg:text-xs">of {inr(budget, { compact: true })} budget</div> : null}
+        {budget ? <div className="mt-0.5 text-sm text-muted lg:hidden">{inr(Math.max(0, budget - spend), { compact: true })} left</div> : null}
         {p !== null && (
           <div className="mt-2 hidden h-1.5 w-full rounded-full bg-slate-100 lg:block">
             <div className="h-1.5 rounded-full bg-brand" style={{ width: `${p * 100}%` }} />
@@ -153,12 +154,17 @@ function SpendKpi({ spend, budget, share }: { spend: number; budget: number | nu
         )}
       </div>
       {p !== null && (
-        <div className="relative h-[68px] w-[68px] shrink-0 lg:hidden" aria-label={`${Math.round(p * 100)}% of budget spent`}>
+        <div className="relative h-[108px] w-[108px] shrink-0 lg:hidden" aria-label={`${Math.round(p * 100)}% of budget spent`}>
           <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
             <circle cx="32" cy="32" r="26" fill="none" stroke="#eef0f4" strokeWidth="9" />
             <circle cx="32" cy="32" r="26" fill="none" stroke="#4f46e5" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${p * C} ${C}`} />
           </svg>
-          <div className="absolute inset-0 grid place-items-center text-xs font-semibold text-ink">{Math.round(p * 100)}%</div>
+          <div className="absolute inset-0 grid place-items-center text-center leading-tight">
+            <div>
+              <div className="text-lg font-semibold text-ink">{Math.round(p * 100)}%</div>
+              <div className="text-[10px] text-muted">spent</div>
+            </div>
+          </div>
         </div>
       )}
     </div>

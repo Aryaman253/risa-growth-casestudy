@@ -58,7 +58,7 @@ export default async function Landing() {
           </div>
           {!s && (
             <div className="grid gap-2 self-end [@media(max-height:700px)]:grid-cols-2 md:gap-3 md:self-center">
-              <Link href="/login?role=attendee" className="group flex items-center gap-3 rounded-2xl bg-white/15 p-3 backdrop-blur transition hover:bg-white/25 md:p-4">
+              <Link href="/login?role=attendee" className="group flex items-center gap-3 rounded-2xl bg-white/15 p-3 backdrop-blur transition hover:bg-white/25 active:scale-[0.98] active:bg-white/30 md:p-4">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-orange-600">
                   <Ticket size={20} />
                 </span>
@@ -91,7 +91,7 @@ export default async function Landing() {
         </div>
         <div className="mt-6 grid auto-rows-[180px] grid-cols-2 gap-3 md:auto-rows-[210px] md:grid-cols-4">
           {TILES.map((t, i) => (
-            <Link key={t.t} href="/events" className={`group relative overflow-hidden rounded-2xl ${t.span} ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
+            <Link key={t.t} href="/events" className={`group relative overflow-hidden rounded-2xl transition-transform active:scale-[0.98] ${t.span} ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
               <Image src={t.img} alt={t.t} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
               <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">{t.when}</span>

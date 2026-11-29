@@ -126,19 +126,18 @@ export function TaskBoard({ tasks, campaigns, today }: { tasks: TaskView[]; camp
         </div>
         <div className="mt-2 flex min-w-0 items-center gap-2 pl-8 text-[11px] text-muted">
           {name ? (
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700" title={name}>
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-100 text-[9px] font-bold text-indigo-700" title={name}>
               {initials(name)}
             </span>
           ) : (
-            <span className="text-slate-400">unassigned</span>
+            <span className="shrink-0 text-slate-400">unassigned</span>
           )}
           {t.due_date && (
-            <span className={clsx("flex items-center gap-1", overdue && "font-semibold text-rose-600")}>
+            <span className={clsx("flex shrink-0 items-center gap-1 whitespace-nowrap", overdue && "font-semibold text-rose-600")}>
               <CalendarDays size={11} /> {shortDate(t.due_date)}
             </span>
           )}
-          {t.campaign_id && <span className="min-w-0 truncate rounded bg-slate-100 px-1.5 py-0.5">{cname.get(t.campaign_id) ?? t.campaign_id}</span>}
-          <select value={t.status} onChange={(e) => move(t, e.target.value)} className="ml-auto rounded border border-line bg-white px-1 py-0.5 text-[11px]" aria-label="Status">
+          <select value={t.status} onChange={(e) => move(t, e.target.value)} className="ml-auto shrink-0 rounded border border-line bg-white px-1 py-0.5 text-[11px]" aria-label="Status">
             {COLS.map((c) => (
               <option key={c.k} value={c.k}>
                 {c.t}
@@ -146,6 +145,11 @@ export function TaskBoard({ tasks, campaigns, today }: { tasks: TaskView[]; camp
             ))}
           </select>
         </div>
+        {t.campaign_id && (
+          <div className="mt-1.5 pl-8">
+            <span className="inline-block max-w-full truncate rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{cname.get(t.campaign_id) ?? t.campaign_id}</span>
+          </div>
+        )}
         {expanded && (
           <div className="mt-2 space-y-2 border-t border-line pt-2 pl-8 text-xs text-slate-600">
             {t.description && <p>{t.description}</p>}
