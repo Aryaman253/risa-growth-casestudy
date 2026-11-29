@@ -163,7 +163,7 @@ export const STRETCH: Scenario = {
   segments: [
     { ...BASE.segments[0], reach: 0.65, register: 0.2, show: 0.8, basis: BASE.segments[0].basis + " Stretch: bigger Day-2 headliner + creator push lift reach and registration; show improved by commitment nudges." },
     { ...BASE.segments[1], reach: 0.7, register: 50 },
-    { ...BASE.segments[2], addressable: 7000 },
+    { ...BASE.segments[2], addressable: 3000, basis: BASE.segments[2].basis + " Stretch keeps 3,000 passes: a bigger crowd, not more paying adults." },
   ],
   walkInShare: 0.08,
   gymkhanaEntryPoints: ENTRY_POINTS_EXTENDED,
@@ -172,7 +172,7 @@ export const STRETCH: Scenario = {
     { name: "Co-sponsors (2 × ₹6L)", units: 2, price: 600000, basis: "Srijan silver tier ₹6L." },
     { name: "Associate sponsors (6 × ₹3L)", units: 6, price: 300000, basis: "Bottom of Srijan's ₹3–6L associate range." },
     { name: "Category and event partners (35 × ₹70k)", units: 35, price: 70000, basis: "Still below the 2025 average of ₹93k per deal." },
-    { name: "Non-student night passes (₹599; ₹497 net)", units: 7000, price: 497, basis: "Same count as the stretch adult segment." },
+    { name: "Non-student night passes (₹599; ₹497 net)", units: 3000, price: 497, basis: "Held at 3,000 even in stretch: paying non-students are the hardest audience to grow." },
     { name: "VIP fast-lane passes (₹999; ₹830 net)", units: 1000, price: 830, basis: "~5% of the ~20k night crowd." },
     { name: "Accommodation (2,000 beds × 2 nights, ₹900)", units: 2000, price: 900, basis: "More temporary beds (halls, lecture complexes)." },
     { name: "Food stalls (45 × ₹15k)", units: 45, price: 15000, basis: "Assumption." },

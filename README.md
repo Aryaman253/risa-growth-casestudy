@@ -181,30 +181,30 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 
 | | Base | Stretch |
 |---|---|---|
-| Unique verified external visitors | ~36.9k | ~74.4k |
-| Per day | ~24.9k | ~50.2k |
-| Night concert (Gymkhana, safe capacity ~23k) | ~10k (43%) | ~20k (87%) |
+| Unique verified external visitors | ~36.9k | ~70.5k |
+| Per day | ~24.9k | ~47.6k |
+| Night concert (Gymkhana, safe capacity ~23k) | ~10k (43%) | ~19k (83%) |
 | Main Gate lanes, day peak (only campus entry; 8 entries/min/lane) | 7 | 14 |
-| Gymkhana general entry points, needed / open (10‑point set‑up = 8 general + VIP + internal; extended 14‑point = 12 general + VIP + internal; ~12 entries/min per point; gates open 2 h early) | 6 / 8 | 12 / 12 |
+| Gymkhana general entry points, needed / open (10‑point set‑up = 8 general + VIP + internal; extended 14‑point = 12 general + VIP + internal; ~12 entries/min per point; gates open 2 h early) | 6 / 8 | 11 / 12 |
 | Concert artist fees (₹2–5L per act per night) | ₹13L | ₹17L |
-| Surplus (bottom-up P&L below) | ~₹6.6L | ~₹39L |
+| Profit (bottom-up P&L below) | ~₹6.6L | ~₹19.5L |
 
 **P&L, rebuilt bottom-up (every line is units × price; see the 2027 Plan page for each basis).**
 
 | | Base | Stretch |
 |---|---|---|
 | Sponsorship cash | ₹41L: title ₹8L, 2 co-sponsors × ₹4L, 4 associates × ₹2.5L, 25 category/event partners × ₹60k (32 deals) | ₹66.5L (44 deals) |
-| Non-student night passes | 3,000 × ₹599 (₹497 net of 18% GST and fees) = ₹14.9L | 7,000 → ₹34.8L |
+| Non-student night passes | 3,000 × ₹599 (₹497 net of 18% GST and fees) = ₹14.9L | held at 3,000 → ₹14.9L |
 | VIP passes | 500 × ₹999 (₹830 net) = ₹4.2L | 1,000 → ₹8.3L |
 | Accommodation | 1,200 beds × ₹900 for 2 nights = ₹10.8L (April: hostels are occupied) | 2,000 → ₹18L |
 | Stalls | 30 food × ₹15k + 20 flea × ₹8k = ₹6.1L | ₹9.2L |
 | Workshops, merchandise | ₹3.8L + ₹3L | ₹6.3L + ₹5L |
-| **Revenue** | **₹83.8L** | **₹1.48 Cr** |
+| **Revenue** | **₹83.8L** | **₹1.28 Cr** |
 | Costs | artists ₹13L + riders ₹2L, production ₹16L, security ₹8L, marketing ₹10L, accommodation ops ₹8L, operations ₹9L, programme ₹5L, permissions, workshops, 5% contingency | same lines, scaled |
 | **Costs total** | **₹77.2L** | **₹1.09 Cr** |
-| **Surplus** | **₹6.6L (8%)** | **₹39L** |
+| **Profit** | **₹6.6L (8%)** | **₹19.5L (15%)** |
 
-Benchmarks: IIT (ISM) Srijan's sponsorship rate card (30k footfall) lists title ₹15L, platinum ₹12L, gold ₹9L, silver ₹6L and associates ₹3–6L; we take roughly half, because sponsors usually pay 30–50% below rate cards. The 2025 dataset averaged ₹93k per deal (24 deals); brand platforms report about ₹1L per college deal. Mood Indigo charges ₹3,499 for 5 nights of accommodation. The stretch surplus depends mostly on selling 7,000 night passes; at 3,000 it falls to about ₹19L.
+Benchmarks: IIT (ISM) Srijan's sponsorship rate card (30k footfall) lists title ₹15L, platinum ₹12L, gold ₹9L, silver ₹6L and associates ₹3–6L; we take roughly half, because sponsors usually pay 30–50% below rate cards. The 2025 dataset averaged ₹93k per deal (24 deals); brand platforms report about ₹1L per college deal. Mood Indigo charges ₹3,499 for 5 nights of accommodation. Paid non-student passes are held at 3,000 even in the stretch case: a bigger crowd does not mean more paying adults.
 
 **The programme is more than the concerts.** It also includes competitions (dance, music, drama, fashion, quizzing, debate), workshops and talks, live wall art, stand‑up, open mic, informals and gaming, and a food court, flea market and brand stalls. Artists for the non‑concert events come at their own expense; only prizes, hospitality and materials are budgeted. **Entry:** the campus is entered only through the IIT Bombay Main Gate. The Gymkhana concert ground normally has 10 entry points, extendable to 14. Each is one orderly queue, and they include a paid VIP lane and an unpublicised entry for invited guests.
 
