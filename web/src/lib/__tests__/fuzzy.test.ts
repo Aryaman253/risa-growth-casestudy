@@ -24,3 +24,9 @@ describe("typo tolerance", () => {
     expect(fuzzyPick("tiktok", names, lab)).toBeNull();
   });
 });
+
+describe("phrase hints stay sensible", () => {
+  it("does not glue a correct word to a short word", () => {
+    expect(typoHints("can i get refund if i cant come", CUPA_VOCAB)).toEqual([]);
+  });
+});

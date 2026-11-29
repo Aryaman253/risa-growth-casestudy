@@ -47,7 +47,10 @@ export function typoHints(text: string, vocab: string[]): { typed: string; meant
     }
   };
   for (let i = 0; i < words.length; i++) {
-    if (i + 1 < words.length) consider(`${words[i]} ${words[i + 1]}`);
+    // phrases: both words must be real candidates (3+ letters, not common words) and not both already correct
+    const a = words[i];
+    const b = words[i + 1];
+    if (b && a.length >= 3 && b.length >= 3 && !COMMON.has(a) && !COMMON.has(b) && !(known.has(a) && known.has(b))) consider(`${a} ${b}`);
     consider(words[i]);
   }
   // drop single-word hints already explained by a phrase hint
