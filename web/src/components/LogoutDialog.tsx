@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { LogOut } from "lucide-react";
 
 /**
@@ -30,8 +31,10 @@ export function LogoutDialog({ open, onClose, variant = "attendee" }: { open: bo
     router.refresh();
   };
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="logout-title">
+  // Rendered at the document root: inside the header, its backdrop blur would trap this "fixed" overlay to the header's box.
+  // The page may still scroll underneath, but the overlay stays put and swallows every tap.
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overscroll-contain bg-slate-900/40 p-4 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="logout-title">
       <div className="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-slate-100 text-slate-600">
           <LogOut size={20} />
@@ -59,6 +62,7 @@ export function LogoutDialog({ open, onClose, variant = "attendee" }: { open: bo
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
