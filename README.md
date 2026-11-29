@@ -2,6 +2,8 @@
 
 **Author:** Aryaman Pillai · **Challenge:** A, Attendee Growth · **City:** Mumbai · **Host:** IIT Bombay · **Fest:** CampusFest 2027 (2 days, 10–11 April 2027)
 
+**Live app:** https://risa-campusfest-2027.vercel.app · **Code:** https://github.com/Aryaman253/risa-growth-casestudy · Demo logins are in section 2.
+
 This repo holds the working product: an analytics dashboard, a campaign and task manager, the embedded staff copilot **Cora**, and the visitor help bot **Cupa**. It also holds the research and the model behind the 3‑slide strategy.
 
 | Folder | What |
