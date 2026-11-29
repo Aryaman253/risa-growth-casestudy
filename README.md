@@ -168,7 +168,7 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 - **Transparency:** every answer shows an expandable **evidence trace** (tool name, arguments and a result summary) and the model used.
 - **Reliability on free tiers:**
   - Model fallback chain (`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.5-flash`; on the free key the full Flash models timed out in testing while Flash-Lite answered in about 1 s), configurable via `GEMINI_MODELS`. Staff can check which models the key can use at `/api/admin/ai-check`.
-  - Optional Groq fallback.
+  - Groq fallback for both Cora and Cupa (`openai/gpt-oss-120b`, OpenAI-compatible API) when `GROQ_API_KEY` is set.
   - Friendly messages on rate limits.
 - **Follow‑ups:** the conversation history is sent each turn, and tools are re‑queried for numbers.
 - **One complete workflow, one click:** Cora's empty state has a **Guided demo** (6 steps): diagnose the worst campaign → follow‑up on cost vs quality → what‑if budget shift → which 2027 bet is failing its early signal (`get_bets`) → draft a task for its owner (the user confirms it, and it appears on the Tasks board) → a question the data can't answer (attendees by city).
@@ -294,4 +294,4 @@ User insight (IIT‑B student, the author):
 - **The Tier‑1 city rationale** is research and author input, not verified by the dataset.
 - **The biggest assumption in the target:** about 63% of base‑case visitors (23.8k) come through IIT Bombay's own pull, word of mouth and organic search rather than paid channels. The sensitivity panel on the 2027 Plan page shows what a miss costs.
 - **P&L benchmarks are proxies:** sponsorship rates come from another IIT fest's rate card (taken at about half), and stall prices are assumptions; no published IIT Bombay stall rate was found.
-- **The copilot's backup model (Groq) runs only when `GROQ_API_KEY` is set** in the deployment; without it, a Gemini rate limit shows a friendly "try again" message.
+- **The backup model (Groq, for both Cora and Cupa) runs only when `GROQ_API_KEY` is set** in the deployment; without it, a Gemini rate limit shows a friendly "try again" message.

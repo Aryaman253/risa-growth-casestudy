@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     const { messages } = S.parse(await req.json());
     const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
     if (INTERNAL_TOPICS.test(lastUser)) return { answer: INTERNAL_TOPIC_REPLY, covered: true, guarded: true };
-    if (!process.env.GEMINI_API_KEY) return { answer: "The help assistant is not configured yet. You can still send your question to the team.", covered: false };
+    if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) return { answer: "The help assistant is not configured yet. You can still send your question to the team.", covered: false };
 
     const hints = typoHints(lastUser, CUPA_VOCAB);
     const ctx = await visitorContext();
@@ -64,9 +64,15 @@ export async function POST(req: Request) {
       return { role: m.role === "assistant" ? "model" : "user", parts: [{ text }] };
     });
 
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const finish = (raw: string) => {
+      const parsed = JSON.parse(raw || "{}");
+      const answer = String(parsed.answer ?? "").replace(/[–—]/g, ",");
+      if (INTERNAL_TOPICS.test(answer)) return { answer: INTERNAL_TOPIC_REPLY, covered: true, guarded: true };
+      return { answer, covered: parsed.covered !== false, corrected: hints.length ? hints : undefined };
+    };
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? "" });
     let last: unknown;
-    for (const model of models()) {
+    for (const model of process.env.GEMINI_API_KEY ? models() : []) {
       for (const thinking of [true, false]) {
         try {
           const res = await ai.models.generateContent({
@@ -80,14 +86,32 @@ export async function POST(req: Request) {
               ...(thinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
             },
           });
-          const parsed = JSON.parse(res.text ?? "{}");
-          const answer = String(parsed.answer ?? "").replace(/[–—]/g, ",");
-          if (INTERNAL_TOPICS.test(answer)) return { answer: INTERNAL_TOPIC_REPLY, covered: true, guarded: true };
-          return { answer, covered: parsed.covered !== false, corrected: hints.length ? hints : undefined };
+          return finish(res.text ?? "{}");
         } catch (e) {
           last = e;
           if (!/thinking/i.test(String((e as Error)?.message))) break;
         }
+      }
+    }
+    // Backup: Groq's OpenAI-compatible API (free tier) when GROQ_API_KEY is set, same prompt and JSON answer.
+    if (process.env.GROQ_API_KEY) {
+      try {
+        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+          body: JSON.stringify({
+            model: process.env.GROQ_MODEL ?? "openai/gpt-oss-120b",
+            temperature: 0.2,
+            response_format: { type: "json_object" },
+            messages: [{ role: "system", content: SYS }, ...contents.map((c) => ({ role: c.role === "model" ? "assistant" : "user", content: c.parts[0].text }))],
+          }),
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!r.ok) throw new Error(`Groq ${r.status}: ${(await r.text()).slice(0, 200)}`);
+        const data = await r.json();
+        return finish(data.choices?.[0]?.message?.content ?? "{}");
+      } catch (e) {
+        last = e;
       }
     }
     throw new Error(`Help assistant unavailable: ${String((last as Error)?.message ?? last).slice(0, 200)}`);
