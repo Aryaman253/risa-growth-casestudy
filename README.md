@@ -21,7 +21,7 @@ This repo holds the working product: an analytics dashboard, a campaign and task
 | Reason | Evidence |
 |---|---|
 | Biggest student pool within commute | University of Mumbai: 781 affiliated colleges, 5–7 lakh students (mu.ac.in; Britannica / THE estimates) |
-| Proven demand on this campus | Mood Indigo at IIT Bombay draws ~1.6 lakh footfall across its days: the campus already runs fest‑scale crowds |
+| Artists and creators based here | Most of India’s artists, music labels and creators are in Mumbai: lower artist travel costs and easy creator content |
 | Reachable | Central‑line rail (Kanjurmarg) and the Powai road network put most colleges within ~90 minutes |
 | Sponsor access | India's media and brand capital: most sponsor HQs and agencies are in the city (feeds the sponsorship line in the P&L) |
 
