@@ -276,6 +276,13 @@ User insight (IIT‑B student, the author):
 - Python with pandas for the independent verification of the dataset numbers and the xlsx → JSON conversion
 - Built with Claude Code as a pair programmer. All metric logic was verified against an independent pandas calculation, and the tests are in the repo.
 
+## 8b. Testing and verification
+
+- **Metric engine vs an independent calculation.** Every headline number (2,050 verified visitors, 2,800 registrants, ₹2.74L net spend; 60 qualified brands, 24 confirmed, ₹22.4L confirmed value) was recomputed in pandas from the raw xlsx and matches the engine.
+- **Unit tests (Vitest, 27 passing):** as‑of snapshots with no leakage of later data, de‑duplication by stable ID, latest full‑state history versions, versioned targets, the sponsor engine, Cora's tools and calculator, the typo layer, and the Bets ranking and 2025 back‑test. A database integration test runs when `DATABASE_URL` is set.
+- **Live checks on the deployed app:** login and logout flows, every page at phone (320–412 px) and desktop widths, and a scripted run of Cora's six‑step guided demo (diagnose → follow‑up → what‑if → bet signal → task drafted and confirmed → a question the data cannot answer).
+- **Chatbot evaluations:** typos and slang, small talk, follow‑ups, questions outside the data (Cora says so), and Cupa's guard against internal entry topics.
+
 ## 9. Known limitations
 
 - **Demo authentication.** The staff demo password is public so reviewers can get in, which means anyone can edit data. **Data & Audit → Reset** restores the original dataset. College‑ID upload and payments are simulated.
@@ -284,4 +291,7 @@ User insight (IIT‑B student, the author):
 - **The reallocation what‑if is directional.** Attribution isn't causal, and diminishing returns are assumed.
 - **Free‑tier LLM quotas can rate‑limit the copilot.** The dashboard is unaffected.
 - **Bets use 2025 campaigns as proxies** for the 2027 ideas; the headliner bet has no 2025 equivalent, so its reading is the portfolio's weekly registration momentum. ICE scores are judgement, stated openly.
-- **The Tier‑1 city rationale and Mood Indigo footfall** are research and author inputs, not verified by the dataset.
+- **The Tier‑1 city rationale** is research and author input, not verified by the dataset.
+- **The biggest assumption in the target:** about 63% of base‑case visitors (23.8k) come through IIT Bombay's own pull, word of mouth and organic search rather than paid channels. The sensitivity panel on the 2027 Plan page shows what a miss costs.
+- **P&L benchmarks are proxies:** sponsorship rates come from another IIT fest's rate card (taken at about half), and stall prices are assumptions; no published IIT Bombay stall rate was found.
+- **The copilot's backup model (Groq) runs only when `GROQ_API_KEY` is set** in the deployment; without it, a Gemini rate limit shows a friendly "try again" message.
