@@ -36,7 +36,7 @@ export function BottomIsland({ items, tone, suffix = "" }: { items: IslandItem[]
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-3 z-40 rounded-[22px] border border-white/10 bg-slate-900/92 p-1.5 shadow-2xl shadow-slate-900/30 backdrop-blur-md md:hidden"
+      className="fixed inset-x-3 z-40 rounded-[22px] border border-white/[0.08] bg-[#121212]/95 p-1.5 shadow-2xl shadow-black/40 backdrop-blur-md md:hidden"
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
     >
       <div className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
@@ -55,7 +55,7 @@ export function BottomIsland({ items, tone, suffix = "" }: { items: IslandItem[]
               href={i.href.includes("#") || i.href.includes("?") ? i.href : `${i.href}${suffix}`}
               aria-label={i.label}
               aria-current={active ? "page" : undefined}
-              className={clsx("relative z-10 flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-[16px] transition-colors duration-200", active ? "text-white" : "text-slate-400 active:text-white")}
+              className={clsx("relative z-10 flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-[16px] transition-colors duration-200", active ? "text-white" : "text-neutral-400 active:text-white")}
             >
               <i.icon size={19} strokeWidth={active ? 2.4 : 2} />
               <span className="max-w-full truncate px-1 text-[10px] font-medium leading-none">{i.label}</span>
