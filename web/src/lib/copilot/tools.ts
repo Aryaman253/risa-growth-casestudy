@@ -5,6 +5,7 @@ import { endOfIstDay, istDate } from "../engine/normalize";
 import type { RawData } from "../engine/types";
 import { BASE, STRETCH, runPlan, type Scenario } from "../plan";
 import { calculate } from "./calc";
+import { fuzzyPick } from "../fuzzy";
 import { CUPA_PROFILE, FAQ } from "../help-faq";
 import { buildSponsorSnapshot, CASH_ASSUMPTION, diagnoseSponsor, SPONSOR_DEFINITIONS, STAGE_WIN_PROB, type SponsorRaw } from "../sponsor/engine";
 
@@ -226,11 +227,11 @@ export const TOOL_DECLARATIONS = [
 
 function resolveCampaign(raw: RawData, q: unknown): string | null {
   if (!q) return null;
-  const s = String(q).trim().toLowerCase();
-  const c =
-    raw.campaigns.find((x) => x.campaign_id.toLowerCase() === s) ??
-    raw.campaigns.find((x) => x.campaign_name.toLowerCase() === s) ??
-    raw.campaigns.find((x) => x.campaign_name.toLowerCase().includes(s) || s.includes(x.campaign_name.toLowerCase()));
+  const s = String(q).trim();
+  const exact = raw.campaigns.find((x) => x.campaign_id.toLowerCase() === s.toLowerCase());
+  if (exact) return exact.campaign_id;
+  // typo-tolerant: "paid socail", "refferals", "colege partnerships", channel names
+  const c = fuzzyPick(s, raw.campaigns, (x) => [x.campaign_name, x.channel ?? "", x.campaign_name.split(" ").slice(-1)[0]]);
   if (!c) throw new Error(`No campaign matches "${q}". Known: ${raw.campaigns.map((x) => `${x.campaign_id} ${x.campaign_name}`).join(", ")}`);
   return c.campaign_id;
 }
@@ -562,9 +563,10 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
       const asOf = validDate(args.as_of, ctx.defaultAsOf);
       const sp = buildSponsorSnapshot(ctx.sponsor, asOf);
       const v = new Map(diagnoseSponsor(sp).map((d) => [d.id, d]));
-      const q = args.campaign ? String(args.campaign).toLowerCase() : null;
+      const q = args.campaign ? String(args.campaign) : null;
+      const pick = q ? fuzzyPick(q, sp.campaigns, (c) => [c.id, c.name, c.channel ?? ""]) : null;
       const rows = sp.campaigns
-        .filter((c) => !q || c.id.toLowerCase() === q || c.name.toLowerCase().includes(q))
+        .filter((c) => !q || c.id === pick?.id)
         .map((c) => ({ ...c, reply_rate: r3(c.reply_rate), meeting_rate: r3(c.meeting_rate), win_rate: r3(c.win_rate), value_per_attempt: r0(c.value_per_attempt), value_per_brand: r0(c.value_per_brand), verdict: v.get(c.id)?.verdict, index_vs_portfolio: r2(v.get(c.id)?.index), evidence: v.get(c.id)?.evidence, suggested_action: v.get(c.id)?.suggested_action }));
       if (q && !rows.length) throw new Error(`No sponsor campaign matches "${args.campaign}". Known: ${sp.campaigns.map((c) => `${c.id} ${c.name}`).join(", ")}`);
       return { summary: `${rows.length} sponsor campaign(s) as of ${asOf}`, result: { as_of: asOf, campaigns: rows, note: "Brands touched, attempts, qualified brands and partnerships are different populations." } };
@@ -577,15 +579,21 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
       const OPEN = ["prospecting", "contacted", "proposal_sent", "negotiating"];
       if (args.stage === "open") o = o.filter((x) => OPEN.includes(x.stage));
       else if (args.stage) o = o.filter((x) => x.stage === args.stage);
-      if (args.campaign) o = o.filter((x) => (x.campaign ?? "").toLowerCase().includes(String(args.campaign).toLowerCase()));
+      if (args.campaign) {
+        const pick = fuzzyPick(String(args.campaign), [...new Set(o.map((x) => x.campaign ?? ""))], (c) => [c]);
+        o = o.filter((x) => x.campaign === pick);
+      }
       if (args.owner_id) o = o.filter((x) => x.owner_id === args.owner_id);
-      if (args.brand) o = o.filter((x) => x.brand_name.toLowerCase().includes(String(args.brand).toLowerCase()));
+      if (args.brand) {
+        const pick = fuzzyPick(String(args.brand), [...new Set(o.map((x) => x.brand_name))], (b) => [b]);
+        o = o.filter((x) => x.brand_name === pick);
+      }
       const total = o.reduce((a, x) => a + (x.stage === "partner_confirmed" ? x.confirmed_value : x.proposed_value), 0);
       return { summary: `${o.length} opportunities, ₹${total}`, result: { as_of: asOf, count: o.length, total_value_inr: total, opportunities: o.slice(0, 60) } };
     }
     case "propose_opportunity_update": {
       if (!ctx.sponsor) throw new Error("Sponsor data not loaded");
-      const opp = ctx.sponsor.opportunities.find((x) => x.opportunity_id === String(args.opportunity_id) || x.brand_name.toLowerCase() === String(args.opportunity_id).toLowerCase());
+      const opp = ctx.sponsor.opportunities.find((x) => x.opportunity_id === String(args.opportunity_id)) ?? fuzzyPick(String(args.opportunity_id), ctx.sponsor.opportunities, (x) => [x.brand_name, x.name]);
       if (!opp) throw new Error(`Unknown opportunity ${args.opportunity_id}`);
       const eff = args.effective_at && String(args.effective_at).length >= 16 ? String(args.effective_at) : `${ctx.defaultAsOf}T18:00:00+05:30`;
       const payload: Record<string, unknown> = { opportunity_id: opp.opportunity_id, stage: args.stage, effective_at: eff };

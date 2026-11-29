@@ -2,7 +2,6 @@
 
 import clsx from "clsx";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Ticket, Users } from "lucide-react";
 
@@ -16,22 +15,22 @@ async function post(path: string, body: unknown) {
 }
 
 export function LoginForm({ role, next, demo }: { role: "staff" | "attendee"; next?: string; demo: { email: string; password: string } }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState(false);
   const staff = role === "staff";
   const submit = async () => {
     setBusy(true);
     setErr(null);
     try {
       await post("/api/auth/login", { email, password, role });
-      router.push(next && next.startsWith(staff ? "/staff" : "/me") ? next : staff ? "/staff" : "/me");
-      router.refresh();
+      setOpening(true);
+      // Full navigation: shows the browser's progress bar and always lands on a fresh, logged-in page.
+      window.location.assign(next && next.startsWith(staff ? "/staff" : "/me") ? next : staff ? "/staff" : "/me");
     } catch (e) {
       setErr((e as Error).message);
-    } finally {
       setBusy(false);
     }
   };
@@ -58,7 +57,7 @@ export function LoginForm({ role, next, demo }: { role: "staff" | "attendee"; ne
         <input className={inp} type="password" placeholder="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         {err && <div className="text-sm text-rose-600">{err}</div>}
         <button disabled={busy || !email || !password} className={clsx("w-full rounded-lg py-2.5 text-sm font-semibold text-white disabled:opacity-50", staff ? "bg-indigo-600 hover:bg-indigo-700" : "bg-gradient-to-r from-orange-500 to-pink-500")}>
-          {busy ? "Signing in…" : "Log in"}
+          {opening ? (staff ? "Opening Growth Center…" : "Opening your pass…") : busy ? "Signing in…" : "Log in"}
         </button>
       </form>
       <div className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-600">
@@ -91,7 +90,6 @@ export function LoginForm({ role, next, demo }: { role: "staff" | "attendee"; ne
 }
 
 export function SignupForm() {
-  const router = useRouter();
   const [f, setF] = useState({ name: "", email: "", password: "", attendee_type: "student", college: "", college_email: "", city: "", phone: "", id_card_confirmed: false });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -102,11 +100,9 @@ export function SignupForm() {
     setErr(null);
     try {
       await post("/api/auth/signup", f);
-      router.push("/me");
-      router.refresh();
+      window.location.assign("/me");
     } catch (e) {
       setErr((e as Error).message);
-    } finally {
       setBusy(false);
     }
   };

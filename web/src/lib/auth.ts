@@ -149,9 +149,18 @@ end $$;
 `;
 
 let ensured = false;
+/** Creates auth tables and demo accounts once. After the first run this is a single cheap query. */
 export async function ensureAuthTables() {
   if (ensured || !hasDb()) return;
   const sql = db();
+  const ready = await sql`select to_regclass('public.app_users') is not null as t`;
+  if (ready[0].t) {
+    const n = await sql`select count(*) filter (where role = 'staff')::int as staff, count(*) filter (where email = ${ATTENDEE_DEMO.email})::int as demo from app_users`;
+    if (n[0].staff >= STAFF_ACCOUNTS.length && n[0].demo > 0) {
+      ensured = true;
+      return;
+    }
+  }
   await sql.unsafe(AUTH_SCHEMA_SQL);
   const staffHash = hashPassword(STAFF_DEMO_PASSWORD);
   for (const a of STAFF_ACCOUNTS)

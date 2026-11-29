@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeroVideo } from "@/components/HeroVideo";
 import { BedDouble, CalendarDays, Crown, GraduationCap, MapPin, Moon, QrCode, ShieldCheck, Ticket, Users } from "lucide-react";
 import { PRICES } from "@/lib/attendee";
 import { getSession } from "@/lib/auth";
@@ -18,10 +19,10 @@ export default async function Landing() {
   return (
     <>
       {/* Full-screen hero; the header floats over it until you scroll */}
-      <section className="relative -mt-14 flex min-h-[100svh] items-end overflow-hidden text-white md:items-center">
-        <Image src="/img/hero.jpg" alt="Crowd at a night concert under stage lights" fill priority sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30" />
-        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/25 via-transparent to-fuchsia-700/30" />
+      {/* Pulled up by the full header height (56px + 1px border); fills the largest viewport so no white shows when mobile browser bars hide */}
+      <section className="relative -mt-[57px] flex min-h-screen items-end overflow-hidden bg-slate-950 text-white [min-height:100lvh] md:items-center">
+        <HeroVideo />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/45" />
         <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-4 pb-28 pt-24 md:grid-cols-[1.4fr_1fr] md:pb-16">
           <div>
             <div className="flex flex-wrap gap-2 text-xs font-medium">
