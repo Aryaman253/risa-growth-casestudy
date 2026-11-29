@@ -10,7 +10,7 @@
 
 | Who | Email | Password |
 |---|---|---|
-| Staff (Growth Center) | `aryaman@campusfest.team` | `campusfest2027` |
+| Staff (Growth Center) | `demo@campusfest.team` | `campusfest2027` |
 | Student (attendee portal) | `demo.student@iitb.ac.in` | `cupa2027` |
 
 The login page also has a **Fill demo credentials** button. Staff sign in through **I'm on the fest team** on the home page, or the **Staff** tab on the sign-in page.
@@ -89,7 +89,7 @@ npx vitest run               # engine + copilot tool tests (DB integration test 
 | **Growth Center**: attendee dashboard, campaigns, decisions, **bets**; **sponsorship** overview and pipeline; tasks, 2027 plan, data & audit; **Cora** mascot bottom‑right | `/staff` | Staff login |
 
 **Demo accounts** (also shown on the login page):
-- **Staff:** `aryaman@campusfest.team` / `campusfest2027`. Every team member (`meera@`, `arjun@`, `nisha@`, `dev@`, `riya@`, `kabir@campusfest.team`) uses the same password.
+- **Staff:** `demo@campusfest.team` / `campusfest2027`. Every team member (`meera@`, `arjun@`, `nisha@`, `dev@`, `riya@`, `kabir@campusfest.team`) uses the same password.
 - **Student:** `demo.student@iitb.ac.in` / `cupa2027`.
 
 Passwords are stored as scrypt hashes, and sessions use a signed, httpOnly cookie. Every staff API requires a staff session, and the audit log records the logged‑in person. Demo purchases and bookings never take a payment.

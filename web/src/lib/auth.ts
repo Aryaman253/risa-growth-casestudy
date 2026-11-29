@@ -19,7 +19,7 @@ const DAY = 86400;
 /** Demo staff password (shown on the login page so reviewers can get in). Override with STAFF_DEMO_PASSWORD. */
 export const STAFF_DEMO_PASSWORD = process.env.STAFF_DEMO_PASSWORD ?? "campusfest2027";
 export const STAFF_ACCOUNTS = [
-  { owner_id: "T00", name: "Aryaman Pillai", email: "aryaman@campusfest.team", title: "Growth lead" },
+  { owner_id: "T00", name: "Aryaman Pillai", email: "demo@campusfest.team", title: "Growth lead" },
   { owner_id: "T01", name: "Riya Kapoor", email: "riya@campusfest.team", title: "Sponsorship" },
   { owner_id: "T02", name: "Kabir Shah", email: "kabir@campusfest.team", title: "Sponsorship" },
   { owner_id: "T03", name: "Meera Iyer", email: "meera@campusfest.team", title: "Ambassadors & college partnerships" },
@@ -155,13 +155,15 @@ export async function ensureAuthTables() {
   const sql = db();
   const ready = await sql`select to_regclass('public.app_users') is not null as t`;
   if (ready[0].t) {
-    const n = await sql`select count(*) filter (where role = 'staff')::int as staff, count(*) filter (where email = ${ATTENDEE_DEMO.email})::int as demo from app_users`;
-    if (n[0].staff >= STAFF_ACCOUNTS.length && n[0].demo > 0) {
+    const n = await sql`select count(*) filter (where role = 'staff')::int as staff, count(*) filter (where email = ${ATTENDEE_DEMO.email})::int as demo, count(*) filter (where email = ${STAFF_ACCOUNTS[0].email})::int as lead from app_users`;
+    if (n[0].staff >= STAFF_ACCOUNTS.length && n[0].demo > 0 && n[0].lead > 0) {
       ensured = true;
       return;
     }
   }
   await sql.unsafe(AUTH_SCHEMA_SQL);
+  // The demo staff login moved from aryaman@ to demo@: rename the existing account (same owner_id and history).
+  await sql`update app_users set email = ${STAFF_ACCOUNTS[0].email} where email = 'aryaman@campusfest.team' and not exists (select 1 from app_users where email = ${STAFF_ACCOUNTS[0].email})`;
   const staffHash = hashPassword(STAFF_DEMO_PASSWORD);
   for (const a of STAFF_ACCOUNTS)
     await sql`insert into app_users (email, password_hash, role, name, owner_id) values (${a.email}, ${staffHash}, 'staff', ${a.name}, ${a.owner_id}) on conflict (email) do nothing`;
