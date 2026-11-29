@@ -9,6 +9,8 @@ export const maxDuration = 120;
 const S = z.object({
   asOf: z.string().optional(),
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(8000) })).min(1).max(40),
+  /** Staff testing only: force the backup provider. */
+  provider: z.literal("groq").optional(),
 });
 
 export async function POST(req: Request) {
@@ -21,6 +23,6 @@ export async function POST(req: Request) {
     const tasks = (await listTasks()).map((t) => ({ ...t, created_at: undefined, updated_at: undefined }));
     const plan = await getSavedPlan();
     const today = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-    return runCopilot(b.messages, { raw, sponsor, defaultAsOf: parseAsOf(b.asOf), tasks, plan, today, proposals: [] });
+    return runCopilot(b.messages, { raw, sponsor, defaultAsOf: parseAsOf(b.asOf), tasks, plan, today, proposals: [] }, { provider: b.provider });
   });
 }

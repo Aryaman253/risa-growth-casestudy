@@ -7,7 +7,7 @@ import { getAttendee } from "@/lib/attendee";
 import { handle } from "@/lib/route";
 
 export const maxDuration = 30;
-const S = z.object({ messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) })).min(1).max(20) });
+const S = z.object({ messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) })).min(1).max(20), provider: z.literal("groq").optional() });
 
 const SYS = `You are Cupa, the friendly help assistant for CampusFest 2027 (IIT Bombay, 10-11 April 2027). You talk to visitors and students.
 
@@ -48,7 +48,7 @@ async function visitorContext(): Promise<string> {
 
 export async function POST(req: Request) {
   return handle(async () => {
-    const { messages } = S.parse(await req.json());
+    const { messages, provider } = S.parse(await req.json());
     const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
     if (INTERNAL_TOPICS.test(lastUser)) return { answer: INTERNAL_TOPIC_REPLY, covered: true, guarded: true };
     if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) return { answer: "The help assistant is not configured yet. You can still send your question to the team.", covered: false };
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
     };
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? "" });
     let last: unknown;
-    for (const model of process.env.GEMINI_API_KEY ? models() : []) {
+    for (const model of process.env.GEMINI_API_KEY && provider !== "groq" ? models() : []) {
       for (const thinking of [true, false]) {
         try {
           const res = await ai.models.generateContent({

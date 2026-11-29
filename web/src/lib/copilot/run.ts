@@ -132,21 +132,37 @@ async function runGemini(messages: ChatMessage[], ctx: ToolContext, sys: string)
   throw lastErr ?? new Error("No Gemini model available");
 }
 
+const GROQ_RESULT_CHARS = 9000;
+/** First sentence of a tool description, capped: keeps Groq requests small. */
+function shortDesc(d: string) {
+  const first = d.split(/(?<=\.)\s/)[0];
+  return first.length > 220 ? first.slice(0, 217) + "..." : first;
+}
+
 /** Optional fallback: Groq's OpenAI-compatible API (free tier) when GROQ_API_KEY is set. */
 async function runGroq(messages: ChatMessage[], ctx: ToolContext, sys: string): Promise<CopilotReply> {
   const model = process.env.GROQ_MODEL ?? "openai/gpt-oss-120b";
-  const tools = TOOL_DECLARATIONS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.parametersJsonSchema } }));
+  // Groq's free tier allows ~8k tokens a minute, so the backup sends one-line tool descriptions and trimmed tool results.
+  const tools = TOOL_DECLARATIONS.map((t) => ({ type: "function", function: { name: t.name, description: shortDesc(t.description), parameters: t.parametersJsonSchema } }));
   type Msg = { role: string; content: string | null; tool_calls?: { id: string; type: string; function: { name: string; arguments: string } }[]; tool_call_id?: string; name?: string };
   const msgs: Msg[] = [{ role: "system", content: sys }, ...messages.map((m) => ({ role: m.role, content: m.content }))];
   const trace: CopilotReply["trace"] = [];
   ctx.proposals.length = 0;
   for (let step = 0; step < MAX_STEPS; step++) {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` },
-      body: JSON.stringify({ model, messages: msgs, tools, tool_choice: "auto", temperature: 0.2 }),
-    });
-    if (!r.ok) throw new Error(`Groq ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    let r: Response | null = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+        body: JSON.stringify({ model, messages: msgs, tools, tool_choice: "auto", temperature: 0.2 }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (r.status !== 429) break;
+      // Per-minute token window: wait as long as Groq asks (capped) and try again.
+      const wait = Math.min(20, Math.max(2, Number(r.headers.get("retry-after")) || 6));
+      await new Promise((res) => setTimeout(res, wait * 1000));
+    }
+    if (!r || !r.ok) throw new Error(`Groq ${r?.status}: ${(await r?.text())?.slice(0, 300)}`);
     const data = await r.json();
     const msg = data.choices?.[0]?.message as Msg;
     if (!msg?.tool_calls?.length) return { reply: (msg?.content ?? "").trim(), trace, proposals: [...ctx.proposals], model: `groq:${model}` };
@@ -161,6 +177,7 @@ async function runGroq(messages: ChatMessage[], ctx: ToolContext, sys: string): 
         const out = await runTool(tc.function.name, args, ctx);
         trace.push({ name: tc.function.name, args, summary: out.summary });
         content = JSON.stringify(out.result);
+        if (content.length > GROQ_RESULT_CHARS) content = content.slice(0, GROQ_RESULT_CHARS) + ' …(truncated: ask a narrower question for the rest)';
       } catch (e) {
         trace.push({ name: tc.function.name, args, summary: `error: ${(e as Error).message}` });
         content = JSON.stringify({ error: (e as Error).message });
@@ -171,7 +188,7 @@ async function runGroq(messages: ChatMessage[], ctx: ToolContext, sys: string): 
   return { reply: "I needed too many lookups for this question. Try narrowing it.", trace, proposals: [...ctx.proposals], model: `groq:${model}` };
 }
 
-export async function runCopilot(messages: ChatMessage[], ctx: ToolContext): Promise<CopilotReply> {
+export async function runCopilot(messages: ChatMessage[], ctx: ToolContext, opts: { provider?: "groq" } = {}): Promise<CopilotReply> {
   const sys = systemPrompt(ctx.defaultAsOf, ctx.today);
   const trimmed = messages.slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
   const last = trimmed[trimmed.length - 1];
@@ -181,7 +198,7 @@ export async function runCopilot(messages: ChatMessage[], ctx: ToolContext): Pro
   }
   if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY)
     throw new Error("The copilot needs an API key. Add GEMINI_API_KEY (free from Google AI Studio) in the Vercel project settings and redeploy.");
-  if (process.env.GEMINI_API_KEY) {
+  if (process.env.GEMINI_API_KEY && opts.provider !== "groq") {
     try {
       return await runGemini(trimmed, ctx, sys);
     } catch (e) {
