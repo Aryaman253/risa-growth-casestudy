@@ -160,7 +160,7 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 ## 5. Cora (staff copilot) and Cupa (visitor bot)
 
 - **Grounding:** Gemini function calling. The model has **no data in its prompt**. It must call tools that run the *same engine* as the dashboard:
-  - `get_overview`, `get_campaign_metrics`, `query_records` (flexible exact counts and group‑bys over the deduplicated records, for unfamiliar questions), `compare_periods`, `simulate_budget_shift`, `get_targets`, `list_tasks`, `get_plan_2027`, `get_bets` (the five ranked bets with live leading‑indicator verdicts and the 2025 back‑test), `get_cupa_info` (Cupa's FAQ and escalated visitor questions) and `get_definitions`
+  - `get_overview`, `get_campaign_metrics`, `query_records` (flexible exact counts and group‑bys over the deduplicated records, for unfamiliar questions), `compare_periods`, `simulate_budget_shift`, `get_targets`, `list_tasks`, `get_plan_2027`, `get_bets` (the five ranked bets with live leading‑indicator verdicts and the 2025 back‑test), `query_sponsor_records` (flexible counts over the sponsor dataset: brands by industry or owner, outreach by week or outcome, opportunities by stage with values), `get_cupa_info` (Cupa's FAQ and escalated visitor questions) and `get_definitions`
   - `calculate`, a safe arithmetic parser with no `eval`
 - **Execution:** `propose_task` and `propose_campaign_change` only create **drafts**. The user clicks **Confirm** in the chat, which writes to the database, logs it in the audit log and refreshes the analytics.
 - **Uncertainty:**
@@ -173,6 +173,7 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
   - Groq fallback for both Cora and Cupa (`openai/gpt-oss-120b`, OpenAI-compatible API) when `GROQ_API_KEY` is set.
   - Friendly messages on rate limits.
 - **Follow‑ups:** the conversation history is sent each turn, and tools are re‑queried for numbers.
+- **Clarifying questions:** when a question could mean the 2025 fest (data) or the 2027 plan, or attendees vs sponsorship, Cora asks one short question first (e.g. "what is the footfall?"). Cupa does the same for ambiguous visitor questions (e.g. "how much does it cost?").
 - **One complete workflow, one click:** Cora's empty state has a **Guided demo** (6 steps): diagnose the worst campaign → follow‑up on cost vs quality → what‑if budget shift → which 2027 bet is failing its early signal (`get_bets`) → draft a task for its owner (the user confirms it, and it appears on the Tasks board) → a question the data can't answer (attendees by city).
 
 ---

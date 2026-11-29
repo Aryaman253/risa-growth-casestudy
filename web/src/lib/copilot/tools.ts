@@ -631,7 +631,7 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
               unique_verified_external_visitors: r0(r.uniqueVisitors),
               visits_per_day: r0(r.visitsPerDay),
               segments: sc.segments.map((g, i) => ({ name: g.name, addressable: g.addressable, reach: g.reach, register: g.register, confirm: g.confirm, show: g.show, registered: r0(r.segments[i].registered), visitors: r0(r.segments[i].attendees), basis: g.basis, addressable_basis: g.addressableBasis })),
-              walk_ins: r0(r.walkIns),
+              walk_ins_included_in_total: r0(r.walkIns),
               night_concert_crowd: r0(r.nightCrowd),
               gymkhana_safe_capacity: sc.gymkhanaSafeCapacity,
               main_gate_lanes_needed_day_peak: r.lanesNeeded,
