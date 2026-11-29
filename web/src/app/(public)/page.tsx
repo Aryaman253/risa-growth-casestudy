@@ -23,10 +23,10 @@ export default async function Landing() {
     <>
       {/* Full-screen hero; the header floats over it until you scroll */}
       {/* Pulled up by the full header height (56px + 1px border); fills exactly the visible viewport (dvh follows the mobile address bar) */}
-      <section className="relative -mt-[57px] flex items-end overflow-hidden bg-slate-950 text-white [min-height:var(--app-h,100dvh)] md:items-center">
+      <section className="relative -mt-[57px] flex items-end overflow-hidden bg-slate-950 text-white [min-height:calc(var(--app-h,100dvh)+2px)] md:items-center">
         <HeroVideo />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/45" />
-        <div className="relative mx-auto grid w-full max-w-6xl gap-5 px-4 pt-20 [@media(max-height:700px)]:pt-16 [padding-bottom:calc(9.5rem+env(safe-area-inset-bottom))] md:grid-cols-[1.4fr_1fr] md:gap-8 md:pb-16 md:pt-24">
+        <div className="relative mx-auto grid w-full max-w-6xl gap-5 px-4 pt-20 [@media(max-height:700px)]:pt-16 [padding-bottom:calc(11.5rem+env(safe-area-inset-bottom))] [@media(max-height:700px)]:[padding-bottom:calc(9.75rem+env(safe-area-inset-bottom))] md:grid-cols-[1.4fr_1fr] md:gap-8 md:pb-16 md:pt-24">
           <div>
             <div className="flex flex-wrap gap-2 text-xs font-medium">
               <span className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 backdrop-blur">

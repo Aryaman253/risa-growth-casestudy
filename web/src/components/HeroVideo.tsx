@@ -14,7 +14,7 @@ export function HeroVideo() {
 
   // Exact visible height (follows the mobile address bar); used by the hero's min-height.
   useEffect(() => {
-    const set = () => document.documentElement.style.setProperty("--app-h", `${window.innerHeight}px`);
+    const set = () => document.documentElement.style.setProperty("--app-h", `${Math.ceil(window.visualViewport?.height ?? window.innerHeight)}px`);
     set();
     window.addEventListener("resize", set);
     window.visualViewport?.addEventListener("resize", set);
