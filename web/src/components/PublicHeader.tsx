@@ -11,7 +11,7 @@ export async function PublicHeader() {
     <HeaderFrame>
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
         <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-sky-300 via-indigo-400 to-violet-400 shadow-sm">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-r from-amber-300 via-orange-400 to-pink-400 shadow-sm">
             <Image src="/img/cf-mark-white.png" alt="CampusFest" width={22} height={12} priority className="h-auto w-[22px]" />
           </span>
           <span className="leading-tight">
