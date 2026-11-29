@@ -26,7 +26,7 @@ This repo holds the working product: an analytics dashboard, a campaign and task
 **Vercel (Hobby, free)**
 4. Import the GitHub repo as project **`risa-campusfest-2027`** and set **Root Directory = `web`**. Next.js is detected automatically.
 5. Add environment variables `DATABASE_URL` (step 2) and `GEMINI_API_KEY` (step 3). Then deploy.
-6. Open the site, go to **Data & Audit → Initialise database**, and wait about 10 s while it creates the tables and loads the original dataset.
+6. Open the site, log in as staff (see §2), go to **Data & Audit → Initialise database**, and wait about 10 s while it creates the tables and loads the original dataset.
 7. Optional: turn on **Analytics** (Web Analytics) in the Vercel project. The app already includes `@vercel/analytics`.
 
 Until step 6 is done, the app runs **read‑only** on the bundled source data, so the dashboard always works.
@@ -43,7 +43,23 @@ npx vitest run               # engine + copilot tool tests (DB integration test 
 
 ---
 
-## 2. What the product does (mapped to the brief)
+## 2. Site map and demo logins
+
+| Area | URL | Who |
+|---|---|---|
+| Landing page, events, FAQ (**Cupa** mascot bottom‑right) | `/`, `/events`, `/help` | Everyone |
+| Attendee portal: QR passes, night‑concert / VIP add‑ons, accommodation, profile | `/me` | Attendee login or sign‑up at `/signup` |
+| **Growth Center** (dashboard, campaigns, decisions, tasks, 2027 plan, data & audit; **Cora** mascot bottom‑right) | `/staff` | Staff login |
+
+**Demo accounts** (also shown on the login page):
+- **Staff:** `aryaman@campusfest.team` / `campusfest2027`. Every team member (`meera@`, `arjun@`, `nisha@`, `dev@`, `riya@`, `kabir@campusfest.team`) uses the same password.
+- **Student:** `demo.student@iitb.ac.in` / `cupa2027`.
+
+Passwords are stored as scrypt hashes, and sessions use a signed, httpOnly cookie. Every staff API requires a staff session, and the audit log records the logged‑in person. Demo purchases and bookings never take a payment.
+
+---
+
+## 3. What the product does (mapped to the brief)
 
 | Brief | Where |
 |---|---|
@@ -58,7 +74,7 @@ The **as‑of date picker** (top bar) recomputes everything at the end of any IS
 
 ---
 
-## 3. How the data traps are handled (all unit‑tested)
+## 4. How the data traps are handled (all unit‑tested)
 
 | Source rule | Implementation |
 |---|---|
@@ -101,7 +117,7 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 
 ---
 
-## 4. Cora (staff copilot) and Cupa (visitor bot)
+## 5. Cora (staff copilot) and Cupa (visitor bot)
 
 - **Grounding:** Gemini function calling. The model has **no data in its prompt**. It must call tools that run the *same engine* as the dashboard:
   - `get_overview`, `get_campaign_metrics`, `query_records` (flexible exact counts and group‑bys over the deduplicated records, for unfamiliar questions), `compare_periods`, `simulate_budget_shift`, `get_targets`, `list_tasks`, `get_plan_2027`, `get_cupa_info` (Cupa's FAQ and escalated visitor questions) and `get_definitions`
@@ -120,7 +136,7 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 
 ---
 
-## 5. Strategy model (CampusFest 2027): summary
+## 6. Strategy model (CampusFest 2027): summary
 
 **Unit:** unique verified external visitors, the same definition as the dashboard. Per‑day visits = unique × (1 + both‑days share) / 2.
 
@@ -154,7 +170,7 @@ All other inputs are editable assumptions on the **2027 Plan** page, each with i
 
 ---
 
-## 6. Research sources
+## 7. Research sources
 
 - Mood Indigo, IIT Bombay: [Wikipedia](https://en.wikipedia.org/wiki/Mood_Indigo_(festival)), [CL portal](https://my.moodi.org/cl), [Dec 2025 gate closure](https://news.careers360.com/iit-bombay-cancels-mood-indigo-pre-registrations-stops-entry-outsiders-crowd-chaos-seedhe-maut-concert-sonu-nigam-vicky-kaushal)
 - Rendezvous, IIT Delhi: [site](https://www.rendezvousiitd.org/), [2025 sponsors](https://monumentum.in/blog/rendezvous-iit-delhi-sponsors). Saarang, IIT Madras: [IITM press](https://www.iitm.ac.in/happenings/press-releases-and-coverages/saarang-returns-iit-madras-8-12-jan-2026-new-experiences), [The Fifth Estate on proshow funding](https://www.t5eiitm.org/response-to-a-different-take-on-saarang/)
@@ -175,17 +191,17 @@ User insight (IIT‑B student, the author):
 
 ---
 
-## 7. Tools used
+## 8. Tools used
 
-- Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Recharts, lucide-react, zod
+- Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Recharts, lucide-react, zod, qrcode
 - `postgres` (postgres.js), `@google/genai`, Vitest
 - Hosting: Supabase Postgres (free) and Vercel Hobby (free), with Vercel Web Analytics (free tier)
 - Python with pandas for the independent verification of the dataset numbers and the xlsx → JSON conversion
 - Built with Claude Code as a pair programmer. All metric logic was verified against an independent pandas calculation, and the tests are in the repo.
 
-## 8. Known limitations
+## 9. Known limitations
 
-- **No authentication.** The "acting as" selector only labels the audit log. Anyone with the URL can edit data, though reset restores the original.
+- **Demo authentication.** The staff demo password is public so reviewers can get in, which means anyone can edit data. **Data & Audit → Reset** restores the original dataset. College‑ID upload and payments are simulated.
 - **The 2027 plan, P&L (apart from the artist‑fee range from the author) and visitor‑FAQ policies are planning assumptions,** not sourced facts. Each is labelled in the UI.
 - **Pre‑event projections rest on a labelled assumption:** a 72% show rate (benchmark) and a straight‑line registration pace. They deliberately don't use 2025 outcomes, to avoid leakage.
 - **The reallocation what‑if is directional.** Attribution isn't causal, and diminishing returns are assumed.

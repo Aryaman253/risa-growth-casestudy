@@ -274,7 +274,7 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
           projection: { ...s.projection, pace_registrants_per_day: r2(s.projection.pace_registrants_per_day) },
           funnel: d.funnel.map((f) => ({ ...f, conversion_from_prev: r3(f.conversion_from_prev) })),
           headline: d.headline,
-          data_quality: { duplicates_removed: s.duplicatesRemoved, excluded_non_external_admitted: T.excluded_non_external_admitted, checkin_records: T.checkin_records, manual_only_visitors: T.manual_only_visitors },
+          data_quality: { duplicates_removed: s.duplicatesRemoved, excluded_non_external_admitted: T.excluded_non_external_admitted, checkin_records: T.checkin_records, manual_only_visitors: T.manual_only_visitors, visitors_with_both_manual_and_scanner_admissions: T.manual_and_scanner_visitors },
           unattributed: s.unattributed,
         },
       };

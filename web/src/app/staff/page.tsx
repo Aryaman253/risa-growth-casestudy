@@ -132,7 +132,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             <li>Import-retry duplicates removed: {Object.entries(s.duplicatesRemoved).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`).join(", ") || "none"}.</li>
             <li>Admitted non-external people excluded: {Object.entries(T.excluded_non_external_admitted).map(([k, v]) => `${k} ${v}`).join(", ") || "none"}.</li>
             <li>Check-in records: {num(T.checkin_records.admitted_verified)} admitted+verified, {num(T.checkin_records.denied)} denied, {num(T.checkin_records.pending_or_unverified)} pending/unverified (never counted).</li>
-            <li>Walk-ins (verified, no registration): {num(T.walk_ins)}. Manual-only visitors: {num(T.manual_only_visitors)}.</li>
+            <li>Walk-ins (verified, no registration): {num(T.walk_ins)}. Manual-only visitors: {num(T.manual_only_visitors)}; manual + scanner overlap (counted once): {num(T.manual_and_scanner_visitors)}.</li>
             <li>Visitors by day: {Object.entries(T.visitors_by_day).map(([k, v]) => `${fmtDate(k)} ${num(v)}`).join(" · ") || "—"}; both days: {num(T.both_days_visitors)}.</li>
             <li>Vendor credits netted off spend: {inr(T.spend_credits)}.</li>
           </ul>

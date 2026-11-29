@@ -107,6 +107,7 @@ export interface Snapshot {
     excluded_non_external_admitted: Record<string, number>;
     checkin_records: { admitted_verified: number; denied: number; pending_or_unverified: number; manual: number; scanner: number };
     manual_only_visitors: number;
+    manual_and_scanner_visitors: number;
     spend: number;
     spend_debits: number;
     spend_credits: number;
@@ -335,7 +336,7 @@ export function buildSnapshot(raw: RawData, opts: SnapshotOptions): Snapshot {
   for (const [, r] of regById) if (r.person_id) regOfPerson.set(r.person_id, r);
 
   const visitorsByDay: Record<string, number> = {};
-  let walkIns = 0, bothDays = 0, manualOnly = 0, unattributedVisitors = 0;
+  let walkIns = 0, bothDays = 0, manualOnly = 0, bothSources = 0, unattributedVisitors = 0;
   for (const [pid, days] of visitorDays) {
     for (const d of days) {
       visitorsByDay[d] = (visitorsByDay[d] ?? 0) + 1;
@@ -344,6 +345,7 @@ export function buildSnapshot(raw: RawData, opts: SnapshotOptions): Snapshot {
     if (days.size > 1) bothDays++;
     const srcs = visitorSources.get(pid)!;
     if (srcs.size === 1 && srcs.has("manual")) manualOnly++;
+    if (srcs.has("manual") && srcs.has("scanner")) bothSources++;
     const reg = regOfPerson.get(pid);
     if (!reg) {
       walkIns++;
@@ -457,6 +459,7 @@ export function buildSnapshot(raw: RawData, opts: SnapshotOptions): Snapshot {
       excluded_non_external_admitted: excluded,
       checkin_records: rec,
       manual_only_visitors: manualOnly,
+      manual_and_scanner_visitors: bothSources,
       spend,
       spend_debits: debits,
       spend_credits: credits,
