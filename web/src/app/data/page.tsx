@@ -1,0 +1,110 @@
+import { Card, PageHeader } from "@/components/ui";
+import { RegStatusForm, SetupPanel, TargetForm } from "@/components/admin-forms";
+import { getContext, parseAsOf } from "@/lib/context";
+import { dbStatus, listAudit } from "@/lib/db/repo";
+import { METRIC_DEFINITIONS } from "@/lib/engine/snapshot";
+import { loadSourcePack } from "@/lib/engine/source";
+import { inr, num } from "@/lib/format";
+import { istDate } from "@/lib/engine/normalize";
+
+export default async function DataPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const asOf = parseAsOf((await searchParams).asOf);
+  const { raw, snapshot: s } = await getContext(asOf);
+  const st = await dbStatus();
+  const audit = await listAudit(40);
+  const pack = await loadSourcePack();
+  const counts = { campaigns: raw.campaigns.length, daily_marketing: raw.daily.length, people: raw.people.length, interactions: raw.interactions.length, registrations: raw.registrations.length, registration_history: raw.regHistory.length, checkins: raw.checkins.length };
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Data & audit" description="Setup, controlled data changes for testing, metric definitions and an audit trail of every write." />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card title="Database">
+          <SetupPanel configured={st.configured} initialized={st.initialized} />
+          {st.seededAt && <p className="mt-2 text-xs text-muted">Last loaded from source: {new Date(st.seededAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>}
+          {st.error && <p className="mt-2 text-xs text-rose-700">{st.error}</p>}
+          <div className="mt-3 text-xs text-muted">
+            Rows after de-duplication:{" "}
+            {Object.entries(counts)
+              .map(([k, v]) => `${k} ${num(v)}`)
+              .join(" · ")}
+          </div>
+        </Card>
+        <Card title="Targets (versioned)" subtitle="A new version applies from its effective time; earlier snapshots keep the old one" className="lg:col-span-2">
+          <table className="mb-3 w-full text-xs">
+            <thead className="text-left text-muted">
+              <tr>
+                <th className="py-1">Version</th>
+                <th>Effective (IST)</th>
+                <th className="text-right">Identified</th>
+                <th className="text-right">Registrations</th>
+                <th className="text-right">Visitors</th>
+                <th className="text-right">Budget</th>
+              </tr>
+            </thead>
+            <tbody>
+              {raw.targets.map((t, i) => (
+                <tr key={i} className={`border-t border-line ${s.target === t ? "bg-indigo-50/60 font-medium" : ""}`}>
+                  <td className="py-1">{t.target_version}</td>
+                  <td>{istDate(t.effective_at)}</td>
+                  <td className="text-right">{num(t.identified_external_people_goal)}</td>
+                  <td className="text-right">{num(t.registration_goal)}</td>
+                  <td className="text-right">{num(t.unique_external_visitors_goal)}</td>
+                  <td className="text-right">{inr(t.marketing_budget_inr)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {st.initialized && <TargetForm current={(s.target ?? {}) as unknown as Record<string, number | null>} />}
+        </Card>
+      </div>
+      {st.initialized && (
+        <Card title="Change a registration status" subtitle="Appends a new full-state version (never overwrites history) — use it to test as-of logic">
+          <RegStatusForm defaultDate={asOf} />
+        </Card>
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title="Metric definitions" subtitle="Used identically by the dashboard and the copilot">
+          <dl className="space-y-2 text-xs">
+            {Object.entries(METRIC_DEFINITIONS).map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-mono text-slate-800">{k}</dt>
+                <dd className="text-slate-600">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+        <Card title="Source pack notes" subtitle={pack.source_file}>
+          <ul className="list-disc space-y-1 pl-4 text-xs text-slate-600">
+            {pack.readme.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+      <Card title="Audit log" subtitle="Every write, who made it and what changed">
+        {audit.length ? (
+          <div className="scroll-thin max-h-96 overflow-y-auto">
+            <table className="w-full text-xs">
+              <tbody>
+                {audit.map((a) => (
+                  <tr key={a.id} className="border-t border-line align-top">
+                    <td className="whitespace-nowrap py-1 pr-3 text-muted">{new Date(a.at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</td>
+                    <td className="pr-3">{a.actor}</td>
+                    <td className="pr-3 font-medium">{a.action}</td>
+                    <td className="pr-3">
+                      {a.entity} {a.entity_id}
+                    </td>
+                    <td className="max-w-md truncate font-mono text-[10px] text-slate-500">{JSON.stringify(a.detail)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-sm text-muted">No writes yet.</p>
+        )}
+      </Card>
+    </div>
+  );
+}

@@ -1,0 +1,184 @@
+# CampusFest Growth Center: RISA Growth APM case study (Attendee Growth)
+
+**Author:** Aryaman Pillai · **Challenge:** A, Attendee Growth · **City:** Mumbai · **Host:** IIT Bombay · **Fest:** CampusFest 2027 (2 days, 10–11 April 2027)
+
+This repo holds the working product: an analytics dashboard, a campaign and task manager, and an embedded AI Growth Copilot, plus a visitor help bot. It also holds the research and the model behind the 3‑slide strategy.
+
+| Folder | What |
+|---|---|
+| `web/` | Next.js app (deploy this folder to Vercel) |
+| `datasets/` | The original xlsx files supplied with the assignment, untouched |
+| `web/data/attendee_2025.json` | The same attendee dataset converted 1:1 to JSON (every row kept, including import‑retry duplicates). It is used to seed and reset the database |
+| `scripts/convert_attendee.py` | Conversion script (xlsx → JSON) |
+| `notes/` | Assignment understanding, interview decisions, research log |
+
+---
+
+## 1. Deploy it yourself (free tier only)
+
+**Supabase (free)**
+1. Create a project at supabase.com and pick the Mumbai (ap-south-1) region.
+2. Go to **Project Settings → Database → Connection string** and choose the **Transaction pooler** URI (port **6543**). Vercel serverless needs this one: the direct connection is IPv6‑only on the free plan. Replace `[YOUR-PASSWORD]` with your password.
+
+**Gemini (free)**
+3. Create an API key at https://aistudio.google.com/apikey.
+
+**Vercel (Hobby, free)**
+4. Import the GitHub repo and set **Root Directory = `web`**. Next.js is detected automatically.
+5. Add environment variables `DATABASE_URL` (step 2) and `GEMINI_API_KEY` (step 3). Then deploy.
+6. Open the site, go to **Data & Audit → Initialise database**, and wait about 10 s while it creates the tables and loads the original dataset.
+
+Until step 6 is done, the app runs **read‑only** on the bundled source data, so the dashboard always works.
+
+Local development:
+
+```bash
+cd web
+npm install
+cp .env.example .env.local   # fill DATABASE_URL (any Postgres) + GEMINI_API_KEY
+npm run dev                  # then Data & Audit → Initialise database
+npx vitest run               # engine + copilot tool tests (DB integration test runs when DATABASE_URL is set)
+```
+
+---
+
+## 2. What the product does (mapped to the brief)
+
+| Brief | Where |
+|---|---|
+| **Measure**: full funnel, campaign KPIs, targets vs actuals, conversion, budget, projections | **Overview** (KPIs vs the active target version, person‑level funnel, cumulative chart vs goal, projection with stated assumptions, budget pacing) and **Campaigns** (anonymous activity → identified → registrants → confirmed → verified attendees, ₹/registrant, ₹/attendee) |
+| **Diagnose**: winners, laggards, bottlenecks, what changed | Per‑campaign verdict with an **impact‑weighted bottleneck** (the stage losing the most attendees compared with portfolio rates), last‑7 vs prior‑7 momentum, and stage conversion vs portfolio |
+| **Support decisions**: scale / change / stop | **Decisions** board with fixed, visible thresholds, plus a **budget‑reallocation what‑if** (diminishing‑returns assumption) |
+| **Manage execution**: campaigns, tasks, owners, deadlines; edits update analytics | Create and edit campaigns (status, budget cap, owner). Add, edit and delete daily spend and platform rows. Version targets. Append registration status changes. **Tasks** board. Every write goes to Postgres and the **audit log**, and every chart recomputes |
+| **AI Growth Analyst & Copilot** | **Growth Copilot** drawer, available on every page (see §4) |
+| Extra | **2027 Plan**, the Slide 1 model: audience segments × funnel rates → unique visitors, per‑day visits, night‑concert crowd vs capacity, gate lanes, ₹10L allocation, P&L. **Visitor help bot** at `/help`: FAQ‑only, and it escalates unanswered questions as tasks |
+
+The **as‑of date picker** (top bar) recomputes everything at the end of any IST day. Earlier dates never see later outcomes: before the event, show rate and attendance are hidden and replaced by a labelled projection.
+
+---
+
+## 3. How the data traps are handled (all unit‑tested)
+
+| Source rule | Implementation |
+|---|---|
+| Import‑retry copies share a stable ID | Deduplicated by ID: 2 daily rows, 4 history rows and 20 check‑ins removed |
+| Full‑state histories | Registration status = latest version with `effective_at ≤ cutoff`. Never summed |
+| Targets change over time | Active target = latest version effective on or before the cutoff (launch plan → revised plan on 15 Mar) |
+| Only external verified admissions count | `result=admitted AND verification=verified`, `person_type=external`, distinct `person_id` across both days. Denied, pending and unverified records are excluded, as are internal (20), staff (10) and test (10) admissions |
+| Manual and scanner records overlap | Counted once per person |
+| Walk‑ins | Verified external visitors with no registration (125). Shown as unattributed |
+| Anonymous activity | Impressions, clicks, reach, sessions and form starts are never treated as people |
+| Spend | Net ledger (debits − credits). Vendor credits are negative |
+| Attribution | Registration's recorded `campaign_id`. Labelled as a source relationship, not causal impact |
+
+Verified final numbers (20 Apr 2025), which match an independent pandas calculation:
+- 3,625 identified external people
+- 2,800 external registrants
+- 2,500 confirmed
+- **2,050 unique verified external visitors** (1,430 on Day 1, 1,345 on Day 2, 725 both days), against a goal of 2,200
+- ₹2,74,000 net spend, against a ₹3,00,000 budget
+
+| Campaign | Registrants | Confirmed | Attended | Show rate (attended ÷ confirmed) | ₹/attendee |
+|---|---|---|---|---|---|
+| Student Referrals | 350 | 320 | 275 | 86% | **69** |
+| Organic Search | 250 | 225 | 195 | 87% | 72 |
+| College Partnerships | 450 | 420 | 385 | **92%** | 81 |
+| Community Groups | 200 | 185 | 165 | 89% | 97 |
+| Campus Ambassadors | 520 | 480 | 390 | 81% | 108 |
+| Paid Social | 680 | 580 | 340 | **59%** | **274** |
+| Creator Partners | 350 | 290 | 175 | **60%** | **337** |
+| Portfolio | 2,800 | 2,500 | 1,925 (+125 walk‑ins) | 77% | 142 (attributed) |
+
+---|---|---|---|---|
+| Student Referrals | 350 | 275 | 79% (of registrants) | **69** |
+| Organic Search | 250 | 195 | 78% | 72 |
+| College Partnerships | 450 | 385 | 86% | 81 |
+| Community Groups | 200 | 165 | 83% | 97 |
+| Campus Ambassadors | 520 | 390 | 75% | 108 |
+| Paid Social | 680 | 340 | 59% of confirmed | **274** |
+| Creator Partners | 350 | 175 | ~60% of confirmed | **337** |
+
+---
+
+## 4. Growth Copilot design
+
+- **Grounding:** Gemini function calling. The model has **no data in its prompt**. It must call tools that run the *same engine* as the dashboard:
+  - `get_overview`, `get_campaign_metrics`, `query_records` (flexible exact counts and group‑bys over the deduplicated records, for unfamiliar questions), `compare_periods`, `simulate_budget_shift`, `get_targets`, `list_tasks`, `get_plan_2027` and `get_definitions`
+  - `calculate`, a safe arithmetic parser with no `eval`
+- **Execution:** `propose_task` and `propose_campaign_change` only create **drafts**. The user clicks **Confirm** in the chat, which writes to the database, logs it in the audit log and refreshes the analytics.
+- **Uncertainty:**
+  - The system prompt requires Data / Assumption / Recommendation labels and the as‑of date on every answer.
+  - `get_definitions` lists what the data **cannot** answer: college, city, age, revenue, no‑show reasons, causal uplift and other fests.
+  - Tools return errors for impossible requests, e.g. "daily_marketing has anonymous counts only".
+- **Transparency:** every answer shows an expandable **evidence trace** (tool name, arguments and a result summary) and the model used.
+- **Reliability on free tiers:**
+  - Model fallback chain (`gemini-flash-latest` → `gemini-flash-lite-latest` → 2.5 variants), configurable via `GEMINI_MODELS`.
+  - Optional Groq fallback.
+  - Friendly messages on rate limits.
+- **Follow‑ups:** the conversation history is sent each turn, and tools are re‑queried for numbers.
+
+---
+
+## 5. Strategy model (CampusFest 2027): summary
+
+**Unit:** unique verified external visitors, the same definition as the dashboard. Per‑day visits = unique × (1 + both‑days share) / 2.
+
+| | Base | Stretch |
+|---|---|---|
+| Unique verified external visitors | ~36.9k | ~74.4k |
+| Per day | ~24.9k | ~50.2k |
+| Night concert (Gymkhana, safe capacity ~23k) | ~10k (43%) | ~20k (87%) |
+| Gate lanes at peak (8 entries/min/lane) | 7 | 14 |
+| Profit (all lines are assumptions) | ~₹45L | ~₹1.0 Cr |
+
+**Segments:**
+- **Mumbai‑region college students.** University of Mumbai has 781 affiliated colleges, with enrolment estimated at 5–7 lakh.
+- **Outstation contingents** through a contingent‑leader programme.
+- **Non‑student young adults** with a paid night pass.
+- **Walk‑ins.**
+
+**Rates anchored on 2025 data:**
+- Confirmed rate 89%
+- Show rate 77% of confirmed (86–92% for referral, organic, college and community channels; 59–60% for paid social and creators)
+- Both‑days share 35%
+- Walk‑ins 6.5%
+
+All other inputs are editable assumptions on the **2027 Plan** page, each with its basis.
+
+---
+
+## 6. Research sources
+
+- Mood Indigo, IIT Bombay: [Wikipedia](https://en.wikipedia.org/wiki/Mood_Indigo_(festival)), [CL portal](https://my.moodi.org/cl), [Dec 2025 gate closure](https://news.careers360.com/iit-bombay-cancels-mood-indigo-pre-registrations-stops-entry-outsiders-crowd-chaos-seedhe-maut-concert-sonu-nigam-vicky-kaushal)
+- Rendezvous, IIT Delhi: [site](https://www.rendezvousiitd.org/), [2025 sponsors](https://monumentum.in/blog/rendezvous-iit-delhi-sponsors). Saarang, IIT Madras: [IITM press](https://www.iitm.ac.in/happenings/press-releases-and-coverages/saarang-returns-iit-madras-8-12-jan-2026-new-experiences), [The Fifth Estate on proshow funding](https://www.t5eiitm.org/response-to-a-different-take-on-saarang/)
+- No‑show benchmarks: [Pheedloop Event Data Lab #05](https://pheedloop.com/blog/event-data-lab-report-5), [#06](https://pheedloop.com/blog/event-data-lab-report-06)
+- Crowd density planning (0.5 m²/person outdoor; above 4/m² is unstable): [Stockton event guide](https://stockton.gov.uk/2i-crowd-dynamics), [East Herts crowd plan](https://democracy.eastherts.gov.uk/documents/s70465/Appendix%20E%20Crowd%20Management%20Plan.pdf)
+- University of Mumbai: [mu.ac.in](https://mu.ac.in/?p=51768) (781 affiliated colleges), [Britannica](https://www.britannica.com/topic/University-of-Mumbai)
+- Sponsorship price points: [ICFAI brochure](https://ifheindia.org/thrithi/Brochure.pdf), [SIIB proposal](https://siib.ac.in/wp-content/uploads/2025/01/Official-Sponsorship-Proposal-Ignisense-2025.pdf), [fest sponsors list](https://monumentum.in/blog/college-fest-sponsors-india)
+- Gemini free tier and plans: [Google AI plans](https://ai.google.dev/gemini-api/docs/google-ai-plans)
+
+User insight (IIT‑B student, the author):
+- ~25k external visitors a day is a good day and 50k a day is the aspiration.
+- Campus residents add 1–2k.
+- About 10k people attend the night concert.
+- The Gymkhana ground holds up to ~30k standing. A desk check put this at ~22–25k safe.
+- The OAT has a hard cap. Multiple entry points can be used, including VIP lanes.
+
+---
+
+## 7. Tools used
+
+- Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Recharts, lucide-react, zod
+- `postgres` (postgres.js), `@google/genai`, Vitest
+- Hosting: Supabase Postgres (free) and Vercel Hobby (free)
+- Python with pandas for the independent verification of the dataset numbers and the xlsx → JSON conversion
+- Built with Claude Code as a pair programmer. All metric logic was verified against an independent pandas calculation, and the tests are in the repo.
+
+## 8. Known limitations
+
+- **No authentication.** The "acting as" selector only labels the audit log. Anyone with the URL can edit data, though reset restores the original.
+- **The 2027 plan, P&L and visitor‑FAQ policies are planning assumptions,** not sourced facts. Each is labelled in the UI.
+- **Pre‑event projections rest on a labelled assumption:** a 72% show rate (benchmark) and a straight‑line registration pace. They deliberately don't use 2025 outcomes, to avoid leakage.
+- **The reallocation what‑if is directional.** Attribution isn't causal, and diminishing returns are assumed.
+- **Free‑tier LLM quotas can rate‑limit the copilot.** The dashboard is unaffected.
+- **The sponsorship track is not built yet.**
