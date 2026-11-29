@@ -32,6 +32,7 @@ const SUGGESTIONS = [
   "Where is the biggest bottleneck in the funnel right now?",
   "If we move Paid Social's remaining budget to Student Referrals, what happens?",
   "What share of attendees came from colleges in Navi Mumbai?",
+  "What do visitors ask Cupa that it can't answer?",
 ];
 
 function Markdownish({ text }: { text: string }) {
@@ -162,7 +163,7 @@ export function Copilot({ open, onClose, asOf }: { open: boolean; onClose: () =>
         <header className="flex items-center justify-between border-b border-line px-4 py-3">
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold">
-              <Bot size={16} className="text-brand" /> Growth Copilot
+              <Bot size={16} className="text-brand" /> Cora <span className="font-normal text-muted">· staff growth copilot</span>
             </div>
             <div className="text-xs text-muted">Answers from live campaign data as of {asOf} (end of day IST)</div>
           </div>
@@ -181,7 +182,7 @@ export function Copilot({ open, onClose, asOf }: { open: boolean; onClose: () =>
           {msgs.length === 0 && (
             <div className="space-y-3">
               <p className="text-muted">
-                I query the same engine as the dashboard (tool calls, not memory), show my evidence, separate facts from assumptions, and say so when the data can&apos;t answer. I can draft tasks or campaign changes for you to confirm.
+                I'm Cora, the team's growth copilot. I query the same engine as the dashboard (tool calls, not memory), show my evidence, separate facts from assumptions, and say so when the data can&apos;t answer. I can draft tasks or campaign changes for you to confirm.
               </p>
               <div className="space-y-1.5">
                 {SUGGESTIONS.map((s) => (

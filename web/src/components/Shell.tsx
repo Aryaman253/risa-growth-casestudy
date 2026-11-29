@@ -66,7 +66,7 @@ export function Shell({ children, mode }: { children: ReactNode; mode: string })
             );
           })}
           <a href="/help" target="_blank" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">
-            <LifeBuoy size={16} /> Visitor help bot ↗
+            <LifeBuoy size={16} /> Cupa · visitor bot ↗
           </a>
         </nav>
         <div className="border-t border-line p-3 text-xs text-muted">
@@ -113,7 +113,7 @@ export function Shell({ children, mode }: { children: ReactNode; mode: string })
             ))}
           </div>
           <button onClick={() => setChatOpen(true)} className="ml-auto flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
-            <Bot size={16} /> Growth Copilot
+            <Bot size={16} /> Cora
           </button>
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 md:p-6">{children}</main>

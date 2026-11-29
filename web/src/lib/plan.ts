@@ -33,7 +33,30 @@ export interface Scenario {
   channels: { name: string; budget: number; costPerAttendee: number; basis: string }[];
   revenue: { name: string; units: number; price: number; basis: string }[];
   costs: { name: string; amount: number; basis: string }[];
+  /** Night-concert entry: share of the night crowd arriving inside the window */
+  nightArrivalShare?: number;
+  nightArrivalWindowMin?: number;
+  /** Entry points around the Gymkhana grounds (campus entry itself is only via the IIT Bombay Main Gate). */
+  gymkhanaEntryPoints?: { name: string; lanes: number; public: boolean; note: string }[];
+  /** Full two-day programme — concerts are one part of it. */
+  programme?: { name: string; when: string; where: string; artistFee: string; why: string }[];
 }
+
+export const ENTRY_POINTS: NonNullable<Scenario["gymkhanaEntryPoints"]> = [
+  { name: "Gymkhana general entry A", lanes: 6, public: true, note: "QR + ID scan; bag check" },
+  { name: "Gymkhana general entry B", lanes: 6, public: true, note: "QR + ID scan; bag check" },
+  { name: "VIP lane (paid VIP pass)", lanes: 2, public: true, note: "Fast-track + front zone" },
+  { name: "VVIP entry (crew families, directors/deans, staff guests)", lanes: 1, public: false, note: "INTERNAL ONLY — never published or mentioned to visitors" },
+];
+
+export const PROGRAMME: NonNullable<Scenario["programme"]> = [
+  { name: "Night concerts (2 nights)", when: "Day 1 & Day 2, ~19:00–22:30", where: "Gymkhana grounds", artistFee: "₹2–5L per act per night (paid)", why: "Peak draw; drives registrations and paid adult passes" },
+  { name: "Competitions: dance, music, drama, fashion, quizzing, debate", when: "Both days, daytime", where: "Convocation Hall, LT/LCH, SAC, OAT (hard cap)", artistFee: "Participants self-funded; prize pool sponsored", why: "Brings college contingents (the CL programme) and their supporters" },
+  { name: "Workshops & talks", when: "Both days", where: "Lecture halls", artistFee: "Speakers/artists at their own expense", why: "Daytime reason to come; registrations from serious-interest students" },
+  { name: "Wall art & live art installations", when: "Both days", where: "Around SAC / main walkways", artistFee: "Artists at their own expense (materials budgeted)", why: "Instagrammable campus; creator content; walk-in pull" },
+  { name: "Stand-up, open mic, informals & gaming", when: "Both days, afternoon", where: "OAT / SAC lawns", artistFee: "Performers at their own expense", why: "Keeps day visitors on campus until the concert" },
+  { name: "Food court, flea market & brand stalls", when: "Both days", where: "Near Gymkhana / SAC", artistFee: "n/a — stall rental revenue", why: "Revenue + sponsor activation; dwell time" },
+];
 
 const SEG_COMMON = {
   confirmBasis: "2025 data: 89% of external registrants ended confirmed (2,500 / 2,800)",
@@ -102,8 +125,13 @@ export const BASE: Scenario = {
     { name: "On-campus accommodation (2 nights)", units: 4500, price: 900, basis: "Assumption: ₹450/night hostel/hall bedding; Mood Indigo charges accommodation" },
     { name: "Food & merch stall rentals", units: 70, price: 35000, basis: "Assumption: ₹50k local-stall benchmarks (EvePaper) discounted" },
   ],
+  nightArrivalShare: 0.8,
+  nightArrivalWindowMin: 90,
+  gymkhanaEntryPoints: ENTRY_POINTS,
+  programme: PROGRAMME,
   costs: [
-    { name: "Headline artists (2 nights)", amount: 5500000, basis: "Assumption — lever: bigger Day-2 headliner in stretch" },
+    { name: "Concert artists (2 nights × headliner + opener)", amount: 1300000, basis: "User insight (IIT-B): concert acts charge ₹2–5L per night. Base: headliner ₹4L + opener ₹2.5L per night × 2 nights. Other-event artists come at their own expense." },
+    { name: "Programme: prizes, judges' hospitality, wall-art materials", amount: 800000, basis: "Assumption: competition prize pool ₹5L (often sponsored), hospitality & materials ₹3L" },
     { name: "Stage, sound, light, screens", amount: 2200000, basis: "Assumption" },
     { name: "Security, gates (lanes, scanners), medical", amount: 900000, basis: "Assumption; scales with lanes" },
     { name: "Marketing budget", amount: 1000000, basis: "Given: ₹10L" },
@@ -121,8 +149,9 @@ export const STRETCH: Scenario = {
     { ...BASE.segments[2], addressable: 7000 },
   ],
   walkInShare: 0.08,
+  gymkhanaEntryPoints: ENTRY_POINTS.map((e) => (e.public && e.name.startsWith("Gymkhana general") ? { ...e, lanes: 10 } : e)),
   revenue: BASE.revenue.map((r) => (r.name.startsWith("Adult") ? { ...r, units: 7000 } : r.name.startsWith("Sponsorship") ? { ...r, price: 9000000 } : r.name.startsWith("VIP") ? { ...r, units: 3000 } : r.name.startsWith("On-campus") ? { ...r, units: 7000 } : r)),
-  costs: BASE.costs.map((c) => (c.name.startsWith("Headline") ? { ...c, amount: 8000000 } : c.name.startsWith("Security") ? { ...c, amount: 1500000 } : c.name.startsWith("Accommodation") ? { ...c, amount: 1600000 } : c)),
+  costs: BASE.costs.map((c) => (c.name.startsWith("Concert artists") ? { ...c, amount: 1700000, basis: "Stretch: bigger headliner at the top of the ₹2–5L band (≈₹5.5L) + ₹3L opener per night × 2" } : c.name.startsWith("Security") ? { ...c, amount: 1500000 } : c.name.startsWith("Accommodation") ? { ...c, amount: 1600000 } : c)),
 };
 
 export interface SegmentResult {
@@ -144,7 +173,11 @@ export interface PlanResult {
   nightCrowd: number;
   nightUtilisation: number;
   peakArrivalsPerMin: number;
+  /** lanes needed at the IIT Bombay Main Gate (only campus entry) in the daytime peak */
   lanesNeeded: number;
+  nightArrivalsPerMin: number;
+  gymkhanaLanesNeeded: number;
+  gymkhanaLanesPlanned: number;
   marketing: { attributableAttendees: number; blendedCostPerAttendee: number; organicShare: number };
   revenue: number;
   cost: number;
@@ -166,12 +199,16 @@ export function runPlan(s: Scenario): PlanResult {
   const night = visitsPerDay * s.nightShare;
   const peak = (visitsPerDay * s.peakArrivalShare) / s.peakWindowMin;
   const lanes = Math.ceil(peak / s.laneThroughputPerMin);
+  const nightPerMin = (night * (s.nightArrivalShare ?? 0.8)) / (s.nightArrivalWindowMin ?? 90);
+  const gymNeeded = Math.ceil(nightPerMin / s.laneThroughputPerMin);
+  const gymPlanned = (s.gymkhanaEntryPoints ?? ENTRY_POINTS).reduce((a, e) => a + e.lanes, 0);
   const mkAtt = s.channels.reduce((a, c) => a + (c.costPerAttendee > 0 ? c.budget / c.costPerAttendee : 0), 0);
   const mkSpend = s.channels.reduce((a, c) => a + c.budget, 0);
   const revenue = s.revenue.reduce((a, r) => a + r.units * r.price, 0);
   const cost = s.costs.reduce((a, c) => a + c.amount, 0);
   const warnings: string[] = [];
   if (night > s.gymkhanaSafeCapacity) warnings.push(`Night crowd ${Math.round(night)} exceeds the Gymkhana safe planning capacity (${s.gymkhanaSafeCapacity}). Needs timed entry or a second screen zone.`);
+  if (gymPlanned < gymNeeded) warnings.push(`Gymkhana entry points have ${gymPlanned} lanes but the night peak needs ~${gymNeeded}. Add lanes or open the ground earlier to spread arrivals.`);
   if (mkSpend > s.marketingBudget) warnings.push(`Channel budgets (₹${mkSpend}) exceed the marketing budget (₹${s.marketingBudget}).`);
   const adult = s.segments.find((x) => x.key === "adults");
   if (adult && adult.addressable > night * 0.5) warnings.push("Adult passes exceed half of the expected night crowd — check the concert mix.");
@@ -186,6 +223,9 @@ export function runPlan(s: Scenario): PlanResult {
     nightUtilisation: night / s.gymkhanaSafeCapacity,
     peakArrivalsPerMin: peak,
     lanesNeeded: lanes,
+    nightArrivalsPerMin: nightPerMin,
+    gymkhanaLanesNeeded: gymNeeded,
+    gymkhanaLanesPlanned: gymPlanned,
     marketing: { attributableAttendees: mkAtt, blendedCostPerAttendee: mkSpend / unique, organicShare: Math.max(0, 1 - mkAtt / unique) },
     revenue,
     cost,

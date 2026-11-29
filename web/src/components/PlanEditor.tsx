@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { api } from "@/lib/client-api";
-import { runPlan, type Scenario } from "@/lib/plan";
+import { ENTRY_POINTS, PROGRAMME, runPlan, type Scenario } from "@/lib/plan";
 import { inr, num, pct } from "@/lib/format";
 import { btnGhost, btnPrimary } from "./forms";
 
@@ -72,8 +72,11 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
                   <b className="text-sm">{num(r.nightCrowd)}</b> <span className={r.nightUtilisation > 0.9 ? "text-rose-600" : "text-muted"}>({pct(r.nightUtilisation)} of safe cap)</span>
                 </div>
                 <div>
-                  Gate lanes at peak<br />
+                  Main Gate lanes (day peak)<br />
                   <b className="text-sm">{r.lanesNeeded}</b> <span className="text-muted">({num(r.peakArrivalsPerMin)}/min)</span>
+                  <br />
+                  Gymkhana lanes (night)<br />
+                  <b className={clsx("text-sm", r.gymkhanaLanesPlanned < r.gymkhanaLanesNeeded && "text-rose-600")}>{r.gymkhanaLanesPlanned}</b> <span className="text-muted">planned / {r.gymkhanaLanesNeeded} needed</span>
                 </div>
                 <div>
                   Marketing ₹/visitor<br />
@@ -167,6 +170,57 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
           </div>
         </div>
       ))}
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-2">
+          <h3 className="mb-2 text-sm font-semibold">Two-day programme (concerts are one part of it)</h3>
+          <table className="w-full text-xs">
+            <thead className="text-left text-muted">
+              <tr>
+                <th className="py-1">Event</th>
+                <th>When / where</th>
+                <th>Artist cost</th>
+                <th>Why it grows attendance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(plan.base.programme ?? PROGRAMME).map((p) => (
+                <tr key={p.name} className="border-t border-line align-top">
+                  <td className="py-1 pr-2 font-medium">{p.name}</td>
+                  <td className="pr-2 text-slate-600">
+                    {p.when}
+                    <br />
+                    {p.where}
+                  </td>
+                  <td className="pr-2 text-slate-600">{p.artistFee}</td>
+                  <td className="text-slate-600">{p.why}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
+          <h3 className="mb-1 text-sm font-semibold">Entry layout</h3>
+          <p className="mb-2 text-[11px] text-muted">Campus entry is only through the IIT Bombay Main Gate. The Gymkhana concert ground has several entry points.</p>
+          <table className="w-full text-xs">
+            <tbody>
+              {(plan.base.gymkhanaEntryPoints ?? ENTRY_POINTS).map((e, i) => (
+                <tr key={e.name} className="border-t border-line align-top">
+                  <td className="py-1 pr-2">
+                    {e.name}
+                    {!e.public && <span className="ml-1 rounded bg-rose-50 px-1 text-[10px] font-semibold text-rose-700">internal only</span>}
+                    <div className="text-[10px] text-muted">{e.note}</div>
+                  </td>
+                  <td className="tabular text-right">
+                    {e.lanes} / {(plan.stretch.gymkhanaEntryPoints ?? ENTRY_POINTS)[i]?.lanes ?? e.lanes}
+                    <div className="text-[10px] text-muted">lanes base / stretch</div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">

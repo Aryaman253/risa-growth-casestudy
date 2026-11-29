@@ -12,10 +12,25 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "Are there VIP or fast-track passes?", a: "Yes. A paid VIP pass gives a dedicated fast-track entry lane and a front zone at the night concerts. Pricing is announced with ticket sales." },
   { q: "Is accommodation available?", a: "Yes, paid on-campus accommodation is available for outstation students (planned at ₹900 for two nights). Book it after your student pass is verified; outstation college groups book through their contingent leader." },
   { q: "How do college groups / contingents register?", a: "Each college can nominate a contingent leader who registers the group, handles accommodation and gets perks once the group's members are verified at the gate." },
-  { q: "Which gate should I use?", a: "General entry is through the main campus gate with multiple scanning lanes; VIP pass holders use a separate lane. Follow the signage and the gate shown on your pass." },
+  { q: "Which gate do I enter campus from?", a: "Entry to the IIT Bombay campus is only through the IIT Bombay Main Gate (Powai). Show your QR pass and ID there; scanning lanes run all day." },
+  { q: "How do I enter the night concerts?", a: "The night concerts are at the Gymkhana grounds, which have several entry points — the one for you is shown on your pass and signposted on campus. VIP pass holders use the dedicated VIP lane." },
+  { q: "What events are there apart from the concerts?", a: "Lots! Competitions (dance, music, drama, fashion, quizzing, debate), workshops and talks, live wall art and art installations, stand-up, open mic, informals and gaming, plus a food court, flea market and brand stalls. Concerts run both nights at the Gymkhana grounds." },
+  { q: "Can I take part in competitions?", a: "Yes — competitions are open to verified college students. Register for each competition from your pass page; some events have preliminary rounds and limited slots." },
   { q: "Can I enter both days with one pass?", a: "Yes. One verified pass works on both days; you scan in each day." },
   { q: "Can I bring a friend who has not registered?", a: "Every visitor needs their own pass. Walk-in students can verify on the spot at the help desk with a college ID, but pre-registering is much faster." },
   { q: "What items are not allowed?", a: "No alcohol, drugs, weapons, glass bottles, or large bags. Bags are checked at the gate." },
   { q: "What if the night concert is full?", a: "Night-concert entry is capped for safety. Entry closes when the ground reaches its safe capacity, so arrive early." },
   { q: "Can I cancel my registration?", a: "Yes, from your pass page. Cancelling frees your spot for someone on the waitlist." },
 ];
+
+/** What Cupa is, for Cora and the UI. */
+export const CUPA_PROFILE = {
+  name: "Cupa",
+  audience: "Visitors and students (public page /help)",
+  purpose: "Answers visitor questions about CampusFest 2027 strictly from the public FAQ; escalates anything it cannot answer to the fest team as a task (owner T00, source visitor_bot).",
+  never_discloses: ["internal/VVIP or staff entry arrangements", "analytics, budgets, targets, staff details", "anything not in the public FAQ"],
+};
+
+/** Deterministic guardrail: internal entry arrangements are never discussed with visitors. */
+export const INTERNAL_TOPICS = /\b(vvip|v\.v\.i\.p|staff (entry|gate|lane)|crew (family|entry)|family (entry|lane)|director'?s? (entry|lane|gate)|dean'?s? (entry|lane|gate)|backstage|secret (gate|entry|lane)|special (entry|gate|lane))\b/i;
+export const INTERNAL_TOPIC_REPLY = "I can only help with general entry and the VIP lane — please follow the signage and the entry point shown on your pass. For anything else, you can send your question to the fest team.";

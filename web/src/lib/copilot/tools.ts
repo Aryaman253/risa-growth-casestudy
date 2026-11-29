@@ -5,6 +5,7 @@ import { endOfIstDay, istDate } from "../engine/normalize";
 import type { RawData } from "../engine/types";
 import { BASE, STRETCH, runPlan, type Scenario } from "../plan";
 import { calculate } from "./calc";
+import { CUPA_PROFILE, FAQ } from "../help-faq";
 
 export interface Proposal {
   id: string;
@@ -127,6 +128,12 @@ export const TOOL_DECLARATIONS = [
     name: "get_plan_2027",
     description: "The CampusFest 2027 (IIT Bombay) plan: base and stretch scenarios with audience segments, funnel rates, unique visitors, per-day visits, night-concert crowd vs capacity, gate lanes, ₹10L marketing allocation and P&L. Every input carries its basis (sourced / 2025 data / assumption).",
     parametersJsonSchema: { type: "object", properties: { scenario: { type: "string", enum: ["base", "stretch", "both"] } } },
+  },
+  {
+    name: "get_cupa_info",
+    description:
+      "Everything about Cupa, the public visitor help bot: its purpose and limits, the full public FAQ it answers from (passes, verification, entry, events, accommodation, pricing), and the visitor questions it could NOT answer that were escalated to the team as tasks. Use for any question a visitor might ask Cupa, or about visitor concerns.",
+    parametersJsonSchema: { type: "object", properties: { search: { type: "string", description: "Optional keyword to filter the FAQ" } } },
   },
   {
     name: "get_definitions",
@@ -460,7 +467,13 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
               walk_ins: r0(r.walkIns),
               night_concert_crowd: r0(r.nightCrowd),
               gymkhana_safe_capacity: sc.gymkhanaSafeCapacity,
-              gate_lanes_needed: r.lanesNeeded,
+              main_gate_lanes_needed_day_peak: r.lanesNeeded,
+              gymkhana_night_lanes_needed: r.gymkhanaLanesNeeded,
+              gymkhana_night_lanes_planned: r.gymkhanaLanesPlanned,
+              entry_points: sc.gymkhanaEntryPoints,
+              programme: sc.programme,
+              costs: sc.costs,
+              revenue_lines: sc.revenue,
               marketing: { budget: sc.marketingBudget, channels: sc.channels, attributable_attendees: r0(r.marketing.attributableAttendees), organic_share_required: r3(r.marketing.organicShare) },
               revenue_inr: r.revenue,
               cost_inr: r.cost,
@@ -471,6 +484,16 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
         }),
       );
       return { summary: `2027 plan (${which})`, result: { fest: "CampusFest 2027, IIT Bombay, 2 days, April 2027", unit: "unique verified external visitors", saved_by_team: !!ctx.plan, ...out } };
+    }
+    case "get_cupa_info": {
+      const q = String(args.search ?? "").toLowerCase().trim();
+      const words = q.split(/\s+/).filter((w) => w.length > 2);
+      const faq = words.length ? FAQ.filter((f) => words.some((w) => `${f.q} ${f.a}`.toLowerCase().includes(w))) : FAQ;
+      const escalations = ctx.tasks.filter((t) => t.source === "visitor_bot").map((t) => ({ id: t.id, question: t.title, status: t.status, due_date: t.due_date }));
+      return {
+        summary: `Cupa profile, ${faq.length} FAQ entries, ${escalations.length} escalated visitor questions`,
+        result: { cupa: CUPA_PROFILE, faq: faq.length ? faq : FAQ, faq_filtered_by: q || null, escalated_visitor_questions: escalations, note: "FAQ policies are CampusFest 2027 planning assumptions. Internal entry arrangements (VVIP) are staff-only and must never be shared with visitors." },
+      };
     }
     case "get_definitions":
       return {

@@ -57,3 +57,19 @@ describe("copilot tools are grounded in the engine", async () => {
     expect(r.campaigns.every((c) => c.verified_attendees === "not observable before the event")).toBe(true);
   });
 });
+
+describe("Cora knows Cupa; Cupa guardrail", async () => {
+  const raw = await loadSourceRaw();
+  it("get_cupa_info filters the FAQ and lists escalations", async () => {
+    const ctx: ToolContext = { raw, defaultAsOf: "2025-04-20", tasks: [{ id: 9, title: "Visitor question: parking?", source: "visitor_bot", status: "todo" }], plan: null, today: "2026-11-29", proposals: [] };
+    const r = (await runTool("get_cupa_info", { search: "accommodation" }, ctx)).result as { faq: { q: string }[]; escalated_visitor_questions: unknown[] };
+    expect(r.faq.some((f) => /accommodation/i.test(f.q))).toBe(true);
+    expect(r.escalated_visitor_questions).toHaveLength(1);
+  });
+  it("internal entry topics are caught deterministically", async () => {
+    const { INTERNAL_TOPICS, FAQ } = await import("../../help-faq");
+    for (const q of ["Is there a VVIP gate?", "where is the staff entry", "can my family use the director's lane", "backstage entry?"]) expect(INTERNAL_TOPICS.test(q)).toBe(true);
+    for (const q of ["Where is the VIP lane?", "which gate for campus", "how do I enter the concert"]) expect(INTERNAL_TOPICS.test(q)).toBe(false);
+    expect(FAQ.some((f) => /vvip/i.test(f.a + f.q))).toBe(false);
+  });
+});

@@ -2,7 +2,7 @@
 
 **Author:** Aryaman Pillai · **Challenge:** A, Attendee Growth · **City:** Mumbai · **Host:** IIT Bombay · **Fest:** CampusFest 2027 (2 days, 10–11 April 2027)
 
-This repo holds the working product: an analytics dashboard, a campaign and task manager, and an embedded AI Growth Copilot, plus a visitor help bot. It also holds the research and the model behind the 3‑slide strategy.
+This repo holds the working product: an analytics dashboard, a campaign and task manager, the embedded staff copilot **Cora**, and the visitor help bot **Cupa**. It also holds the research and the model behind the 3‑slide strategy.
 
 | Folder | What |
 |---|---|
@@ -50,8 +50,8 @@ npx vitest run               # engine + copilot tool tests (DB integration test 
 | **Diagnose**: winners, laggards, bottlenecks, what changed | Per‑campaign verdict with an **impact‑weighted bottleneck** (the stage losing the most attendees compared with portfolio rates), last‑7 vs prior‑7 momentum, and stage conversion vs portfolio |
 | **Support decisions**: scale / change / stop | **Decisions** board with fixed, visible thresholds, plus a **budget‑reallocation what‑if** (diminishing‑returns assumption) |
 | **Manage execution**: campaigns, tasks, owners, deadlines; edits update analytics | Create and edit campaigns (status, budget cap, owner). Add, edit and delete daily spend and platform rows. Version targets. Append registration status changes. **Tasks** board. Every write goes to Postgres and the **audit log**, and every chart recomputes |
-| **AI Growth Analyst & Copilot** | **Growth Copilot** drawer, available on every page (see §4) |
-| Extra | **2027 Plan**, the Slide 1 model: audience segments × funnel rates → unique visitors, per‑day visits, night‑concert crowd vs capacity, gate lanes, ₹10L allocation, P&L. **Visitor help bot** at `/help`: FAQ‑only, and it escalates unanswered questions as tasks |
+| **AI Growth Analyst & Copilot** | **Cora**, a drawer available on every page (see §4). It can also explain itself and answer anything a visitor would ask Cupa |
+| Extra | **2027 Plan**, the Slide 1 model: audience segments × funnel rates → unique visitors, per‑day visits, night‑concert crowd vs capacity, gate lanes, ₹10L allocation, P&L. **Cupa**, the visitor help bot at `/help`: FAQ‑only, escalates unanswered questions as tasks, and has a code‑level guardrail so internal entry arrangements are never discussed |
 
 The **as‑of date picker** (top bar) recomputes everything at the end of any IST day. Earlier dates never see later outcomes: before the event, show rate and attendance are hidden and replaced by a labelled projection.
 
@@ -100,10 +100,10 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 
 ---
 
-## 4. Growth Copilot design
+## 4. Cora (staff copilot) and Cupa (visitor bot)
 
 - **Grounding:** Gemini function calling. The model has **no data in its prompt**. It must call tools that run the *same engine* as the dashboard:
-  - `get_overview`, `get_campaign_metrics`, `query_records` (flexible exact counts and group‑bys over the deduplicated records, for unfamiliar questions), `compare_periods`, `simulate_budget_shift`, `get_targets`, `list_tasks`, `get_plan_2027` and `get_definitions`
+  - `get_overview`, `get_campaign_metrics`, `query_records` (flexible exact counts and group‑bys over the deduplicated records, for unfamiliar questions), `compare_periods`, `simulate_budget_shift`, `get_targets`, `list_tasks`, `get_plan_2027`, `get_cupa_info` (Cupa's FAQ and escalated visitor questions) and `get_definitions`
   - `calculate`, a safe arithmetic parser with no `eval`
 - **Execution:** `propose_task` and `propose_campaign_change` only create **drafts**. The user clicks **Confirm** in the chat, which writes to the database, logs it in the audit log and refreshes the analytics.
 - **Uncertainty:**
@@ -128,8 +128,14 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 | Unique verified external visitors | ~36.9k | ~74.4k |
 | Per day | ~24.9k | ~50.2k |
 | Night concert (Gymkhana, safe capacity ~23k) | ~10k (43%) | ~20k (87%) |
-| Gate lanes at peak (8 entries/min/lane) | 7 | 14 |
-| Profit (all lines are assumptions) | ~₹45L | ~₹1.0 Cr |
+| Main Gate lanes, day peak (only campus entry; 8 entries/min/lane) | 7 | 14 |
+| Gymkhana night entry lanes, needed / planned (general + VIP + internal) | 12 / 15 | 23 / 23 |
+| Concert artist fees (₹2–5L per act per night) | ₹13L | ₹17L |
+| Profit (every line is an assumption) | ~₹79L | ~₹1.56 Cr |
+
+**The programme is more than the concerts.** It also includes competitions (dance, music, drama, fashion, quizzing, debate), workshops and talks, live wall art, stand‑up, open mic, informals and gaming, and a food court, flea market and brand stalls. Artists for the non‑concert events come at their own expense; only prizes, hospitality and materials are budgeted. **Entry:** the campus is entered only through the IIT Bombay Main Gate. The Gymkhana concert ground has several entry points, including a paid VIP lane and an unpublicised entry for invited guests.
+
+**A key insight from the model:** the headliner upgrade is the cheapest lever. It costs only about ₹4L more but drives most of the stretch, so it is a gated bet with an early signal (the registration spike after the line‑up announcement).
 
 **Segments:**
 - **Mumbai‑region college students.** University of Mumbai has 781 affiliated colleges, with enrolment estimated at 5–7 lakh.
@@ -162,7 +168,9 @@ User insight (IIT‑B student, the author):
 - Campus residents add 1–2k.
 - About 10k people attend the night concert.
 - The Gymkhana ground holds up to ~30k standing. A desk check put this at ~22–25k safe.
-- The OAT has a hard cap. Multiple entry points can be used, including VIP lanes.
+- The OAT has a hard cap.
+- The Main Gate is the only campus entry. The Gymkhana has multiple entry points, including VIP and an internal guest lane.
+- Concert acts charge ₹2–5L per night; artists for the other events come at their own expense.
 
 ---
 
@@ -177,7 +185,7 @@ User insight (IIT‑B student, the author):
 ## 8. Known limitations
 
 - **No authentication.** The "acting as" selector only labels the audit log. Anyone with the URL can edit data, though reset restores the original.
-- **The 2027 plan, P&L and visitor‑FAQ policies are planning assumptions,** not sourced facts. Each is labelled in the UI.
+- **The 2027 plan, P&L (apart from the artist‑fee range from the author) and visitor‑FAQ policies are planning assumptions,** not sourced facts. Each is labelled in the UI.
 - **Pre‑event projections rest on a labelled assumption:** a 72% show rate (benchmark) and a straight‑line registration pace. They deliberately don't use 2025 outcomes, to avoid leakage.
 - **The reallocation what‑if is directional.** Attribution isn't causal, and diminishing returns are assumed.
 - **Free‑tier LLM quotas can rate‑limit the copilot.** The dashboard is unaffected.
