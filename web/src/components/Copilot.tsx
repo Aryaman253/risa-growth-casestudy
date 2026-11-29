@@ -26,12 +26,22 @@ interface Msg {
   error?: boolean;
 }
 
+/** One complete workflow: diagnose → follow-up → what-if → strategy signal → task (confirmed by the user) → honest "can't answer". */
+const DEMO: { label: string; q: string }[] = [
+  { label: "Diagnose", q: "Which campaign is underperforming most right now, and why?" },
+  { label: "Follow-up", q: "Is that a cost problem or a quality problem? Show me the numbers behind it." },
+  { label: "What-if", q: "What happens if we move ₹15,000 from it to Student Referrals?" },
+  { label: "Strategy", q: "Which of our five 2027 bets is failing its early signal, and what does the playbook say?" },
+  { label: "Act", q: "Draft a task for that bet's owner with the playbook action, due in 7 days." },
+  { label: "Limits", q: "How many of our attendees came from Pune colleges?" },
+];
+
 const SUGGESTIONS = [
   "Are we on track to hit the visitor goal? What's driving the gap?",
   "Which campaigns should we scale, fix or stop: and why?",
+  "Which 2027 bet should we double down on, and which is failing?",
   "Where is the biggest bottleneck in the funnel right now?",
   "If we move Paid Social's remaining budget to Student Referrals, what happens?",
-  "What share of attendees came from colleges in Navi Mumbai?",
   "Which sponsor channels actually produced confirmed money?",
   "What do visitors ask Cupa that it can't answer?",
 ];
@@ -133,6 +143,7 @@ export function CoraChat({ asOf }: { asOf: string }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [demo, setDemo] = useState<number | null>(null); // index of the next guided-demo step
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -158,12 +169,17 @@ export function CoraChat({ asOf }: { asOf: string }) {
     }
   };
 
+  const runStep = (i: number) => {
+    setDemo(i + 1);
+    send(DEMO[i].q);
+  };
+
   return (
     <>
       <div className="flex items-center justify-between border-b border-line px-4 py-1.5 text-[11px] text-muted">
         <span>Live data as of {asOf} (end of day IST)</span>
         {msgs.length > 0 && (
-          <button onClick={() => setMsgs([])} className="rounded px-2 py-0.5 hover:bg-slate-100">
+          <button onClick={() => { setMsgs([]); setDemo(null); }} className="rounded px-2 py-0.5 hover:bg-slate-100">
             New chat
           </button>
         )}
@@ -174,6 +190,10 @@ export function CoraChat({ asOf }: { asOf: string }) {
               <p className="text-muted">
                 I&apos;m Cora, the team&apos;s growth copilot. I query the same engine as the dashboard (tool calls, not memory), show my evidence, separate facts from assumptions, and say so when the data can&apos;t answer. I can draft tasks or campaign changes for you to confirm.
               </p>
+              <button onClick={() => runStep(0)} className="flex w-full items-center justify-between rounded-lg bg-slate-900 px-3 py-2.5 text-left text-xs font-medium text-white hover:bg-slate-800">
+                <span>Guided demo: diagnose → act → limits</span>
+                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px]">{DEMO.length} steps</span>
+              </button>
               <div className="space-y-1.5">
                 {SUGGESTIONS.map((s) => (
                   <button key={s} onClick={() => send(s)} className="block w-full rounded-lg border border-line px-3 py-2 text-left text-xs hover:border-indigo-300 hover:bg-indigo-50/40">
@@ -202,6 +222,33 @@ export function CoraChat({ asOf }: { asOf: string }) {
           {busy && (
             <div className="flex items-center gap-2 text-xs text-muted">
               <Loader2 size={14} className="animate-spin" /> Querying campaign data…
+            </div>
+          )}
+          {demo !== null && !busy && (
+            <div className="rounded-lg border border-indigo-100 bg-indigo-50/60 p-2.5 text-xs">
+              {demo < DEMO.length ? (
+                <>
+                  <div className="mb-1.5 flex items-center justify-between text-[11px] text-indigo-900/70">
+                    <span>
+                      Step {demo + 1} of {DEMO.length} · {DEMO[demo].label}
+                    </span>
+                    {DEMO[demo - 1]?.label === "Act" && <span>Confirm the draft above first</span>}
+                    <button onClick={() => setDemo(null)} className="hover:text-indigo-900">
+                      End demo
+                    </button>
+                  </div>
+                  <button onClick={() => runStep(demo)} className="w-full rounded-md bg-white px-2.5 py-2 text-left font-medium text-indigo-950 ring-1 ring-indigo-200 hover:bg-indigo-50">
+                    {DEMO[demo].q}
+                  </button>
+                </>
+              ) : (
+                <div className="flex items-center justify-between text-indigo-900">
+                  <span>Demo complete. The confirmed task is on the Tasks board.</span>
+                  <button onClick={() => setDemo(null)} className="font-medium hover:underline">
+                    Close
+                  </button>
+                </div>
+              )}
             </div>
           )}
           <div ref={endRef} />

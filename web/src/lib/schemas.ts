@@ -7,7 +7,7 @@ export const TaskSchema = z.object({
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish().or(z.literal("")),
   status: z.enum(["todo", "in_progress", "blocked", "done"]).optional(),
   priority: z.enum(["low", "medium", "high"]).optional(),
-  source: z.enum(["manual", "copilot", "visitor_bot", "seed", "decision_board"]).optional(),
+  source: z.enum(["manual", "copilot", "visitor_bot", "seed", "decision_board", "bets"]).optional(),
   evidence: z.string().max(4000).nullish(),
 });
 

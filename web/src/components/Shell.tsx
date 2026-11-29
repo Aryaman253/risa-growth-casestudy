@@ -4,7 +4,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { BarChart3, CalendarDays, ClipboardList, Database, Gauge, Handshake, Home, KanbanSquare, LogOut, Map, Megaphone, Menu, Users, X } from "lucide-react";
+import { BarChart3, CalendarDays, ClipboardList, Database, Gauge, Handshake, Home, KanbanSquare, LogOut, Map, Megaphone, Menu, Target, Users, X } from "lucide-react";
 import { CoraChat } from "./Copilot";
 import { ChatDock } from "./ChatDock";
 import { BottomIsland, type IslandItem } from "./BottomIsland";
@@ -14,6 +14,7 @@ const NAV = [
   { href: "/staff", label: "Overview", icon: Gauge, group: "Attendees" },
   { href: "/staff/campaigns", label: "Campaigns", icon: Megaphone, group: "Attendees" },
   { href: "/staff/decisions", label: "Decisions", icon: BarChart3, group: "Attendees" },
+  { href: "/staff/bets", label: "Bets", icon: Target, group: "Attendees" },
   { href: "/staff/sponsors", label: "Sponsorship", icon: Handshake, group: "Sponsors" },
   { href: "/staff/sponsors/pipeline", label: "Pipeline", icon: KanbanSquare, group: "Sponsors" },
   { href: "/staff/tasks", label: "Tasks", icon: ClipboardList, group: "Team" },
@@ -28,6 +29,7 @@ const ISLAND: Record<Track, IslandItem[]> = {
     { href: "/staff", label: "Overview", icon: Gauge, exact: true },
     { href: "/staff/campaigns", label: "Campaigns", icon: Megaphone },
     { href: "/staff/decisions", label: "Decide", icon: BarChart3 },
+    { href: "/staff/bets", label: "Bets", icon: Target },
     { href: "/staff/plan", label: "Plan", icon: Map },
     { href: "/staff/tasks", label: "Tasks", icon: ClipboardList },
   ],

@@ -14,6 +14,19 @@ This repo holds the working product: an analytics dashboard, a campaign and task
 
 ---
 
+## 0. Why Mumbai (Tier 1 city)
+
+| Reason | Evidence |
+|---|---|
+| Biggest student pool within commute | University of Mumbai: 781 affiliated colleges, 5–7 lakh students (mu.ac.in; Britannica / THE estimates) |
+| Proven demand on this campus | Mood Indigo at IIT Bombay draws ~1.6 lakh footfall across its days: the campus already runs fest‑scale crowds |
+| Reachable | Central‑line rail (Kanjurmarg) and the Powai road network put most colleges within ~90 minutes |
+| Sponsor access | India's media and brand capital: most sponsor HQs and agencies are in the city (feeds the sponsorship line in the P&L) |
+
+Delhi and Chennai (IIT Delhi, IIT Madras) were compared in research; Mumbai wins on the combination of student density within commute and an IIT campus with fest infrastructure.
+
+---
+
 ## 1. Deploy it yourself (free tier only)
 
 **Supabase (free)**
@@ -49,7 +62,7 @@ npx vitest run               # engine + copilot tool tests (DB integration test 
 |---|---|---|
 | Landing page, events, FAQ (**Cupa** mascot bottom‑right) | `/`, `/events`, `/help` | Everyone |
 | Attendee portal: QR passes, night‑concert / VIP add‑ons, accommodation, profile | `/me` | Attendee login or sign‑up at `/signup` |
-| **Growth Center**: attendee dashboard, campaigns, decisions; **sponsorship** overview and pipeline; tasks, 2027 plan, data & audit; **Cora** mascot bottom‑right | `/staff` | Staff login |
+| **Growth Center**: attendee dashboard, campaigns, decisions, **bets**; **sponsorship** overview and pipeline; tasks, 2027 plan, data & audit; **Cora** mascot bottom‑right | `/staff` | Staff login |
 
 **Demo accounts** (also shown on the login page):
 - **Staff:** `aryaman@campusfest.team` / `campusfest2027`. Every team member (`meera@`, `arjun@`, `nisha@`, `dev@`, `riya@`, `kabir@campusfest.team`) uses the same password.
@@ -66,9 +79,10 @@ Passwords are stored as scrypt hashes, and sessions use a signed, httpOnly cooki
 | **Measure**: full funnel, campaign KPIs, targets vs actuals, conversion, budget, projections | **Overview** (KPIs vs the active target version, person‑level funnel, cumulative chart vs goal, projection with stated assumptions, budget pacing) and **Campaigns** (anonymous activity → identified → registrants → confirmed → verified attendees, ₹/registrant, ₹/attendee) |
 | **Diagnose**: winners, laggards, bottlenecks, what changed | Per‑campaign verdict with an **impact‑weighted bottleneck** (the stage losing the most attendees compared with portfolio rates), last‑7 vs prior‑7 momentum, and stage conversion vs portfolio |
 | **Support decisions**: scale / change / stop | **Decisions** board with fixed, visible thresholds, plus a **budget‑reallocation what‑if** (diminishing‑returns assumption) |
+| **Slides 2 and 3 inside the product**: five ranked ideas, early signals, thresholds, next action | **Bets** page (`/staff/bets`): the five 2027 bets ranked by ICE, each with owner, budget, contribution (from the plan model), timeline, test, KPIs, risks, dependencies, a **live leading indicator** read against scale / change / stop thresholds at the selected date, the playbook action, a one‑click task, and a **2025 back‑test** (what the signal said on 1 Mar 2025 vs how it ended). Plus the ideas we chose not to fund |
 | **Manage execution**: campaigns, tasks, owners, deadlines; edits update analytics | Create and edit campaigns (status, budget cap, owner). Add, edit and delete daily spend and platform rows. Version targets. Append registration status changes. **Tasks** board. Every write goes to Postgres and the **audit log**, and every chart recomputes |
 | **AI Growth Analyst & Copilot** | **Cora**, a drawer available on every page (see §4). It can also explain itself and answer anything a visitor would ask Cupa |
-| Extra | **2027 Plan**, the Slide 1 model: audience segments × funnel rates → unique visitors, per‑day visits, night‑concert crowd vs capacity, gate lanes, ₹10L allocation, P&L. **Cupa**, the visitor help bot at `/help`: FAQ‑only, escalates unanswered questions as tasks, and has a code‑level guardrail so internal entry arrangements are never discussed |
+| Extra | **2027 Plan**, the Slide 1 model, now with **"what the base case hinges on"** (each input 10% worse → visitors lost) and **Why Mumbai**: audience segments × funnel rates → unique visitors, per‑day visits, night‑concert crowd vs capacity, gate lanes, ₹10L allocation, P&L. **Cupa**, the visitor help bot at `/help`: FAQ‑only, escalates unanswered questions as tasks, and has a code‑level guardrail so internal entry arrangements are never discussed |
 
 The **as‑of date picker** (top bar) recomputes everything at the end of any IST day. Earlier dates never see later outcomes: before the event, show rate and attendance are hidden and replaced by a labelled projection.
 
@@ -144,7 +158,7 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 ## 5. Cora (staff copilot) and Cupa (visitor bot)
 
 - **Grounding:** Gemini function calling. The model has **no data in its prompt**. It must call tools that run the *same engine* as the dashboard:
-  - `get_overview`, `get_campaign_metrics`, `query_records` (flexible exact counts and group‑bys over the deduplicated records, for unfamiliar questions), `compare_periods`, `simulate_budget_shift`, `get_targets`, `list_tasks`, `get_plan_2027`, `get_cupa_info` (Cupa's FAQ and escalated visitor questions) and `get_definitions`
+  - `get_overview`, `get_campaign_metrics`, `query_records` (flexible exact counts and group‑bys over the deduplicated records, for unfamiliar questions), `compare_periods`, `simulate_budget_shift`, `get_targets`, `list_tasks`, `get_plan_2027`, `get_bets` (the five ranked bets with live leading‑indicator verdicts and the 2025 back‑test), `get_cupa_info` (Cupa's FAQ and escalated visitor questions) and `get_definitions`
   - `calculate`, a safe arithmetic parser with no `eval`
 - **Execution:** `propose_task` and `propose_campaign_change` only create **drafts**. The user clicks **Confirm** in the chat, which writes to the database, logs it in the audit log and refreshes the analytics.
 - **Uncertainty:**
@@ -157,6 +171,7 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
   - Optional Groq fallback.
   - Friendly messages on rate limits.
 - **Follow‑ups:** the conversation history is sent each turn, and tools are re‑queried for numbers.
+- **One complete workflow, one click:** Cora's empty state has a **Guided demo** (6 steps): diagnose the worst campaign → follow‑up on cost vs quality → what‑if budget shift → which 2027 bet is failing its early signal (`get_bets`) → draft a task for its owner (the user confirms it, and it appears on the Tasks board) → a question the data can't answer (attendees by city).
 
 ---
 
@@ -191,6 +206,24 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 - Walk‑ins 6.5%
 
 All other inputs are editable assumptions on the **2027 Plan** page, each with its basis.
+
+---
+
+## 6b. Where we place our bets (Slide 2) and how we know they're working (Slide 3)
+
+**Framework: ICE** (Impact × Confidence × Ease, each 1–10). Impact = expected incremental unique visitors; Confidence = strength of 2025 evidence; Ease = cost, effort and dependencies. Contribution is computed from the plan model (channel budget ÷ ₹ per attendee), so the page, Cora and the slides agree.
+
+| # | Bet | ICE | Budget | +Visitors (base) | Leading indicator | Scale | Stop | 1 Mar 2025 → final |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Campus network: ambassadors + contingent leaders | 9·9·6 = 486 | ₹3.8L | +6,333 | Network ₹/confirmed ÷ portfolio | ≤ 0.8× | ≥ 1.5× | Change 0.88× → Scale 0.70× |
+| 2 | Show‑rate protection: reminders, WhatsApp, QR pass | 7·7·9 = 441 | ₹1.0L | +2,162 (+5 pts show) | Portfolio confirm rate | ≥ 88% | < 80% | Change 82% → Change 77% show |
+| 3 | Verified‑arrival referral rewards | 6·8·9 = 432 | ₹1.5L | +3,333 | Referrals ₹/confirmed ÷ portfolio | ≤ 0.8× | ≥ 1.5× | Change 1.38× → Scale 0.52× |
+| 4 | Headliner line‑up reveal (gated stretch bet) | 10·4·5 = 200 | ₹4L extra artist fee (not marketing) | up to +14,578 | Registrations last 7 d vs prior 7 | ≥ +30% | < 0% | Stop −12% → (pre‑event gate) |
+| 5 | Creators reworked with commitment nudges (capped test) | 4·4·7 = 112 | ₹1.7L (₹50k pilot) | +1,214 | Creator confirm rate + cost index | ≥ 88% and ≤ 1.0× | < 80% or ≥ 1.5× | **Stop 72% · 2.11× → Stop 60% show · 2.52×** |
+
+**Not funded:** broad paid‑social prospecting (2025: ₹274/attendee, 59% show; kept only for retargeting and paid adult passes), reach‑led email blasts (opens don't prove attendance), more daytime OAT events (hard capacity cap).
+
+**Why the leading indicators are credible:** in 2025 the confirm rate six weeks out separated the channels that later showed up (≥ 85% confirmed → 81–92% show) from those that didn't (Creators 70–77% confirmed → 60% show; Paid Social 76–83% → 59%). The Creators signal fired on 1 Mar 2025 and the outcome matched. Numbers on the Bets page recompute from live data, so changing campaign data or the as‑of date changes every reading.
 
 ---
 
@@ -231,4 +264,5 @@ User insight (IIT‑B student, the author):
 - **Pre‑event projections rest on a labelled assumption:** a 72% show rate (benchmark) and a straight‑line registration pace. They deliberately don't use 2025 outcomes, to avoid leakage.
 - **The reallocation what‑if is directional.** Attribution isn't causal, and diminishing returns are assumed.
 - **Free‑tier LLM quotas can rate‑limit the copilot.** The dashboard is unaffected.
-- **The sponsorship track is not built yet.**
+- **Bets use 2025 campaigns as proxies** for the 2027 ideas; the headliner bet has no 2025 equivalent, so its reading is the portfolio's weekly registration momentum. ICE scores are judgement, stated openly.
+- **The Tier‑1 city rationale and Mood Indigo footfall** are research and author inputs, not verified by the dataset.

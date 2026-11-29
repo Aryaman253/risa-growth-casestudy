@@ -241,3 +241,33 @@ export function runPlan(s: Scenario): PlanResult {
     warnings,
   };
 }
+
+/** "Why believe the number": each key input made 10% worse, and how many unique visitors that costs. */
+export function sensitivity(s: Scenario, worse = 0.1): { input: string; basis: string; delta: number }[] {
+  const base = runPlan(s).uniqueVisitors;
+  const seg = (key: string, field: keyof SegmentInput) => (sc: Scenario) => {
+    const g = sc.segments.find((x) => x.key === key) as unknown as Record<string, number> | undefined;
+    if (g) g[field] = g[field] * (1 - worse);
+  };
+  // Rates inside a segment multiply, so a 10% miss on any one of them costs the same: one line per segment.
+  const cases: { input: string; basis: string; apply: (sc: Scenario) => void }[] = [
+    { input: "Mumbai student funnel (any one of reach, register, confirm, show)", basis: "half 2025 data", apply: seg("mmr", "reach") },
+    { input: "Outstation contingents (colleges signed or group size)", basis: "assumption", apply: seg("outstation", "reach") },
+    { input: "Adult night passes sold", basis: "assumption", apply: seg("adults", "addressable") },
+    { input: "Walk-in share", basis: "2025 data", apply: (sc) => (sc.walkInShare *= 1 - worse) },
+  ];
+  return cases
+    .map((c) => {
+      const sc = structuredClone(s);
+      c.apply(sc);
+      return { input: c.input, basis: c.basis, delta: Math.round(runPlan(sc).uniqueVisitors - base) };
+    })
+    .sort((a, b) => a.delta - b.delta);
+}
+
+export const WHY_MUMBAI = [
+  { k: "Biggest student pool", v: "University of Mumbai alone has 781 affiliated colleges and 5-7 lakh students within commute." },
+  { k: "Proven demand on this campus", v: "Mood Indigo draws ~1.6 lakh footfall at IIT Bombay: the venue already handles fest crowds." },
+  { k: "Reachable", v: "Central-line rail (Kanjurmarg) and the Powai road network put most colleges within 90 minutes." },
+  { k: "Sponsors nearby", v: "India's media and brand capital: most sponsor HQs and agencies are in the city." },
+];

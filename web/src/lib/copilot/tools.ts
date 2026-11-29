@@ -3,8 +3,9 @@ import { diagnose, THRESHOLDS } from "../engine/diagnose";
 import { simulateReallocation } from "../engine/simulate";
 import { endOfIstDay, istDate } from "../engine/normalize";
 import type { RawData } from "../engine/types";
-import { BASE, STRETCH, runPlan, type Scenario } from "../plan";
+import { BASE, STRETCH, WHY_MUMBAI, runPlan, sensitivity, type Scenario } from "../plan";
 import { calculate } from "./calc";
+import { AVOID, EARLY_DATE, FINAL_DATE, evaluateBets } from "../bets";
 import { fuzzyPick } from "../fuzzy";
 import { CUPA_PROFILE, FAQ } from "../help-faq";
 import { buildSponsorSnapshot, CASH_ASSUMPTION, diagnoseSponsor, SPONSOR_DEFINITIONS, STAGE_WIN_PROB, type SponsorRaw } from "../sponsor/engine";
@@ -131,6 +132,12 @@ export const TOOL_DECLARATIONS = [
     name: "get_plan_2027",
     description: "The CampusFest 2027 (IIT Bombay) plan: base and stretch scenarios with audience segments, funnel rates, unique visitors, per-day visits, night-concert crowd vs capacity, gate lanes, ₹10L marketing allocation and P&L. Every input carries its basis (sourced / 2025 data / assumption).",
     parametersJsonSchema: { type: "object", properties: { scenario: { type: "string", enum: ["base", "stretch", "both"] } } },
+  },
+  {
+    name: "get_bets",
+    description:
+      "The five ranked 2027 bets (ICE = impact × confidence × ease): concept, owner, budget, expected contribution in unique visitors (from the plan model), timeline, test, KPIs, risks, dependencies, scale/change/stop thresholds and playbook, plus each bet's LIVE leading-indicator reading and verdict as of a date, and a 2025 back-test (reading on 1 Mar 2025 vs final outcome). Also the ideas we chose NOT to fund and why. Use for questions about strategy, priorities, which idea is working or failing, early signals and what to do next.",
+    parametersJsonSchema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD; defaults to the dashboard date" } } },
   },
   {
     name: "get_cupa_info",
@@ -495,6 +502,26 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
       const overdue = t.filter((x) => x.status !== "done" && x.due_date && String(x.due_date) < ctx.today).length;
       return { summary: `${t.length} tasks`, result: { today: ctx.today, count: t.length, overdue, tasks: t.slice(0, 60) } };
     }
+    case "get_bets": {
+      const asOf = (args.as_of as string) ?? ctx.defaultAsOf;
+      const views = evaluateBets(buildSnapshot(ctx.raw, { asOf }), buildSnapshot(ctx.raw, { asOf: EARLY_DATE }), buildSnapshot(ctx.raw, { asOf: FINAL_DATE }), ctx.plan);
+      return {
+        summary: `5 bets as of ${asOf}`,
+        result: {
+          as_of: asOf,
+          framework: "ICE: impact × confidence × ease, each scored 1-10. Contribution = expected incremental unique verified visitors in the base case.",
+          bets: views.map((b) => ({
+            rank: b.rank, name: b.name, owner: b.owner, owner_id: b.ownerId, ice: { ...b.ice, score: b.score }, budget_inr: b.budget, budget_note: b.budgetNote,
+            contribution_visitors: b.contribution.visitors, contribution_basis: b.contribution.basis, concept: b.concept, why: b.why, timeline: b.timeline, test: b.test, kpis: b.kpis, risks: b.risks, depends_on: b.dependsOn,
+            linked_campaign_ids: b.campaignIds, leading_indicator: b.indicator, playbook: b.actions,
+            live: { verdict: b.now.verdict, reading: b.now.display, baseline: b.now.baseline, evidence: b.now.evidence, next_action: b.now.verdict === "too-early" ? "Wait for more data" : b.actions[b.now.verdict] },
+            backtest_2025: { early_date: EARLY_DATE, early: `${b.backtest.early.verdict} ${b.backtest.early.display}`, final: `${b.backtest.final.verdict} ${b.backtest.final.display}`, signal_held: b.backtest.held },
+          })),
+          not_funded: AVOID,
+          caveat: "Linked campaigns are 2025 proxies for the 2027 bets. The headliner bet has no 2025 equivalent: its reading is the portfolio's weekly registration momentum.",
+        },
+      };
+    }
     case "get_plan_2027": {
       const plan = ctx.plan ?? { base: BASE, stretch: STRETCH };
       const which = (args.scenario as string) ?? "both";
@@ -529,7 +556,7 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
           ];
         }),
       );
-      return { summary: `2027 plan (${which})`, result: { fest: "CampusFest 2027, IIT Bombay, 2 days, April 2027", unit: "unique verified external visitors", saved_by_team: !!ctx.plan, ...out } };
+      return { summary: `2027 plan (${which})`, result: { fest: "CampusFest 2027, IIT Bombay, 2 days, April 2027", unit: "unique verified external visitors", saved_by_team: !!ctx.plan, ...out, why_mumbai: WHY_MUMBAI, base_sensitivity_each_input_10pct_worse: sensitivity(plan.base) } };
     }
     case "get_cupa_info": {
       const q = String(args.search ?? "").toLowerCase().trim();

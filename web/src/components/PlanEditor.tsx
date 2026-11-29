@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { api } from "@/lib/client-api";
-import { ENTRY_POINTS, PROGRAMME, runPlan, type Scenario } from "@/lib/plan";
+import { ENTRY_POINTS, PROGRAMME, WHY_MUMBAI, runPlan, sensitivity, type Scenario } from "@/lib/plan";
 import { inr, num, pct } from "@/lib/format";
 import { btnGhost, btnPrimary } from "./forms";
 
@@ -35,6 +35,8 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
   const [msg, setMsg] = useState<string | null>(null);
   const router = useRouter();
   const res = useMemo(() => ({ base: runPlan(plan.base), stretch: runPlan(plan.stretch) }), [plan]);
+  const sens = useMemo(() => sensitivity(plan.base), [plan.base]);
+  const sensMax = Math.max(1, ...sens.map((x) => Math.abs(x.delta)));
 
   const setSeg = (sc: keyof Pair, i: number, k: string, v: number) => {
     const s = structuredClone(plan[sc]);
@@ -95,6 +97,44 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
             </div>
           );
         })}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-3">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold">What the base case hinges on</h3>
+            <span className="text-[11px] text-muted">each input 10% worse → visitors lost</span>
+          </div>
+          <div className="space-y-2.5">
+            {sens.map((x) => (
+              <div key={x.input} className="text-xs">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span>
+                    {x.input} <span className={clsx("ml-1 whitespace-nowrap rounded px-1 text-[10px]", x.basis === "assumption" ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700")}>{x.basis}</span>
+                  </span>
+                  <span className="tabular shrink-0 font-medium text-rose-700">
+                    {num(x.delta)} <span className="font-normal text-muted">({pct(Math.abs(x.delta) / res.base.uniqueVisitors)})</span>
+                  </span>
+                </div>
+                <div className="mt-1 h-2 rounded-full bg-slate-100">
+                  <div className="h-2 rounded-full bg-rose-400" style={{ width: `${(Math.abs(x.delta) / sensMax) * 100}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-muted">Most of the risk sits in the Mumbai student funnel: that is what bets 1 and 2 protect.</p>
+        </div>
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-2">
+          <h3 className="mb-2 text-sm font-semibold">Why Mumbai</h3>
+          <dl className="space-y-1.5 text-xs">
+            {WHY_MUMBAI.map((w) => (
+              <div key={w.k}>
+                <dt className="font-medium">{w.k}</dt>
+                <dd className="text-slate-600">{w.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
 
       {(["base", "stretch"] as const).map((sc) => (
