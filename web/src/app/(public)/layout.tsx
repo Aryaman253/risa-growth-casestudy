@@ -15,7 +15,7 @@ export default async function PublicLayout({ children }: { children: React.React
         CampusFest 2027 · IIT Bombay, Powai, Mumbai · Demo built for the RISA Growth APM case study. Policies and prices shown are planning assumptions.
       </footer>
       <PublicIsland role={s?.role ?? null} />
-      <ChatDock who="cupa" title="Cupa" subtitle="Your CampusFest help assistant">
+      <ChatDock who="cupa" title="Cupa" subtitle="Your CampusFest help assistant" greeting="Hey, I’m Cupa, your guide for CampusFest! Ask me anything.">
         <HelpChat embedded suggestions={FAQ.slice(0, 4).map((f) => f.q)} />
       </ChatDock>
     </div>

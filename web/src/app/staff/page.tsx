@@ -35,7 +35,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Kpi label="Registrants" value={num(T.registrants_external)} sub={g?.registration_goal ? `goal ${num(g.registration_goal)} · ${pct(s.progress.registrants_vs_goal)}` : ""} progress={s.progress.registrants_vs_goal} tone={tone(s.progress.registrants_vs_goal)} />
         <Kpi label="Identified" value={num(T.identified_external)} sub={g?.identified_external_people_goal ? `goal ${num(g.identified_external_people_goal)} · ${pct(s.progress.identified_vs_goal)}` : ""} progress={s.progress.identified_vs_goal} tone={tone(s.progress.identified_vs_goal)} />
         <Kpi label="Confirmed" value={num(T.confirmed_external)} sub={`${pct(T.registrants_external ? T.confirmed_external / T.registrants_external : null)} of registrants`} />
-        <Kpi label="Spend" value={inr(T.spend, { compact: true })} sub={g?.marketing_budget_inr ? `of ${inr(g.marketing_budget_inr, { compact: true })}` : ""} progress={s.progress.spend_vs_budget} />
+        <SpendKpi spend={T.spend} budget={g?.marketing_budget_inr ?? null} share={s.progress.spend_vs_budget} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -60,8 +60,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
               return (
                 <div key={f.stage} className="grid grid-cols-[96px_1fr_44px] items-center gap-2 text-sm sm:grid-cols-[170px_1fr_60px] sm:gap-3">
                   <div className="truncate text-slate-600">{f.stage.replace(" (as of date)", "").replace("Identified external people", "Identified").replace("External registrants", "Registrants").replace("Verified unique visitors", "Visitors")}</div>
-                  <div className="h-6 rounded bg-slate-100">
-                    <div className="flex h-6 items-center rounded bg-indigo-500/80 px-2 text-xs font-medium text-white" style={{ width: `${Math.max(6, (f.count / max) * 100)}%` }}>
+                  <div className="flex h-6 justify-center rounded bg-slate-100">
+                    <div className="flex h-6 min-w-[2.75rem] items-center justify-center rounded bg-indigo-500/80 px-2 text-xs font-medium text-white" style={{ width: `${Math.max(6, (f.count / max) * 100)}%` }}>
                       {num(f.count)}
                     </div>
                   </div>
@@ -132,6 +132,35 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           </div>
         </Card>
       </div>
+    </div>
+  );
+}
+
+/** Spend vs budget. Phones: full-width card with a donut. Desktop: same size as the other KPIs, with a progress bar. */
+function SpendKpi({ spend, budget, share }: { spend: number; budget: number | null; share: number | null }) {
+  const p = share === null ? null : Math.max(0, Math.min(1, share));
+  const C = 2 * Math.PI * 26;
+  return (
+    <div className="col-span-2 flex items-center justify-between gap-4 rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-1 lg:block">
+      <div className="min-w-0 lg:w-full">
+        <div className="text-xs font-medium uppercase tracking-wide text-muted">Spend</div>
+        <div className="tabular mt-1 text-2xl font-semibold">{inr(spend, { compact: true })}</div>
+        {budget ? <div className="mt-0.5 text-xs text-muted">of {inr(budget, { compact: true })} budget</div> : null}
+        {p !== null && (
+          <div className="mt-2 hidden h-1.5 w-full rounded-full bg-slate-100 lg:block">
+            <div className="h-1.5 rounded-full bg-brand" style={{ width: `${p * 100}%` }} />
+          </div>
+        )}
+      </div>
+      {p !== null && (
+        <div className="relative h-[68px] w-[68px] shrink-0 lg:hidden" aria-label={`${Math.round(p * 100)}% of budget spent`}>
+          <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#eef0f4" strokeWidth="9" />
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#4f46e5" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${p * C} ${C}`} />
+          </svg>
+          <div className="absolute inset-0 grid place-items-center text-xs font-semibold text-ink">{Math.round(p * 100)}%</div>
+        </div>
+      )}
     </div>
   );
 }

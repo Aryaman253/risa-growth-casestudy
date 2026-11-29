@@ -68,26 +68,24 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
               <div className="text-xs font-semibold uppercase tracking-wide text-muted">{plan[sc].name}</div>
               <div className="mt-1 text-3xl font-semibold tabular">{num(r.uniqueVisitors)}</div>
               <div className="text-sm text-slate-600">unique verified external visitors · ≈{num(r.visitsPerDay)} per day · {(r.uniqueVisitors / actual2025.visitors).toFixed(1)}× 2025</div>
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                <div>
-                  Night crowd<br />
-                  <b className="text-sm">{num(r.nightCrowd)}</b> <span className={r.nightUtilisation > 0.9 ? "text-rose-600" : "text-muted"}>({pct(r.nightUtilisation)} of safe cap)</span>
-                </div>
-                <div>
-                  Main Gate lanes (day peak)<br />
-                  <b className="text-sm">{r.lanesNeeded}</b> <span className="text-muted">({num(r.peakArrivalsPerMin)}/min)</span>
-                  <br />
-                  Gymkhana general entry points (night)<br />
-                  <b className={clsx("text-sm", r.gymkhanaLanesPlanned < r.gymkhanaLanesNeeded && "text-rose-600")}>{r.gymkhanaLanesPlanned}</b> <span className="text-muted">open / {r.gymkhanaLanesNeeded} needed ({num(r.nightArrivalsPerMin)}/min)</span>
-                </div>
-                <div>
-                  Marketing ₹/visitor<br />
-                  <b className="text-sm">{inr(r.marketing.blendedCostPerAttendee)}</b> <span className="text-muted">(2025: {inr(actual2025.cpa)})</span>
-                </div>
-                <div>
-                  Profit<br />
-                  <b className={clsx("text-sm", r.profit >= 0 ? "text-emerald-700" : "text-rose-700")}>{inr(r.profit, { compact: true })}</b>
-                </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(
+                  [
+                    ["Night crowd", num(r.nightCrowd), `${pct(r.nightUtilisation)} of ${num(plan[sc].gymkhanaSafeCapacity)} safe`, r.nightUtilisation > 0.9],
+                    ["Gymkhana entry", `${r.gymkhanaLanesPlanned + 2} points`, `${r.gymkhanaLanesNeeded} general needed`, r.gymkhanaLanesPlanned < r.gymkhanaLanesNeeded],
+                    ["Marketing ₹/visitor", inr(r.marketing.blendedCostPerAttendee), `2025: ${inr(actual2025.cpa)}`, false],
+                    ["Profit", inr(r.profit, { compact: true }), `on ${inr(r.revenue, { compact: true })} revenue`, r.profit < 0],
+                  ] as [string, string, string, boolean][]
+                ).map(([k, v, sub, bad]) => (
+                  <div key={k} className="rounded-lg bg-white/70 px-2.5 py-2">
+                    <div className="text-[11px] text-muted">{k}</div>
+                    <div className={clsx("tabular text-sm font-semibold", bad ? "text-rose-600" : k === "Profit" ? "text-emerald-700" : "text-ink")}>{v}</div>
+                    <div className="text-[10px] leading-tight text-muted">{sub}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 text-[11px] text-muted">
+                Campus entry: the Main Gate only, {r.lanesNeeded} scan lanes at the day peak ({num(r.peakArrivalsPerMin)}/min)
               </div>
               {r.warnings.map((w) => (
                 <div key={w} className="mt-2 rounded bg-rose-50 px-2 py-1 text-xs text-rose-800">
@@ -140,8 +138,42 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
       {(["base", "stretch"] as const).map((sc) => (
         <div key={sc} className="rounded-xl border border-line bg-panel p-4 shadow-sm">
           <h3 className="mb-2 text-sm font-semibold">{plan[sc].name}: audience funnel</h3>
-          <div className="scroll-thin overflow-x-auto">
-            <table className="w-full min-w-[980px] text-xs">
+          <div className="space-y-2 md:hidden">
+            {plan[sc].segments.map((g, i) => {
+              const r = res[sc].segments[i];
+              return (
+                <div key={g.key} className="rounded-lg border border-line p-3">
+                  <div className="text-sm font-medium">{g.name}</div>
+                  <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-muted">
+                    <label className="space-y-0.5">
+                      <span>{g.key === "outstation" ? "Colleges" : g.key === "adults" ? "Passes" : "Students"}</span>
+                      <NumIn v={g.addressable} onChange={(n) => setSeg(sc, i, "addressable", n)} />
+                    </label>
+                    {RATE_FIELDS.map((f) => (
+                      <label key={f.k} className="space-y-0.5">
+                        <span>{g.key === "outstation" && f.k === "register" ? "Per college" : `${f.label} %`}</span>
+                        {g.key === "outstation" && f.k === "register" ? <NumIn v={g.register} onChange={(n) => setSeg(sc, i, "register", n)} /> : <NumIn pctMode v={g[f.k]} onChange={(n) => setSeg(sc, i, f.k, n)} />}
+                      </label>
+                    ))}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-x-3 text-xs text-slate-600">
+                    <span>Registered <b className="tabular text-ink">{num(r.registered)}</b></span>
+                    <span>Confirmed <b className="tabular text-ink">{num(r.confirmed)}</b></span>
+                    <span>Visitors <b className="tabular text-ink">{num(r.attendees)}</b></span>
+                  </div>
+                </div>
+              );
+            })}
+            <div className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 p-3 text-xs">
+              <span>Walk-ins %</span>
+              <NumIn pctMode v={plan[sc].walkInShare} onChange={(n) => setTop(sc, "walkInShare", n)} />
+              <span className="ml-auto">
+                + <b className="tabular">{num(res[sc].walkIns)}</b> visitors
+              </span>
+            </div>
+          </div>
+          <div className="scroll-thin hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[900px] text-xs">
               <thead className="text-left text-muted">
                 <tr>
                   <th className="py-1.5 pr-2">Segment</th>
@@ -210,35 +242,60 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
         </div>
       ))}
 
+      <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
+        <h3 className="mb-3 text-sm font-semibold">Programme</h3>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {(plan.base.programme ?? PROGRAMME).map((p) => (
+            <div key={p.name} className="rounded-lg bg-slate-50 p-3 text-xs">
+              <div className="text-sm font-medium text-ink">{p.name}</div>
+              <div className="mt-1 text-slate-600">
+                {p.when} · {p.where}
+              </div>
+              <div className="mt-1.5 text-slate-600">
+                <span className="font-medium text-ink">Cost:</span> {p.artistFee}
+              </div>
+              <div className="mt-0.5 text-slate-600">
+                <span className="font-medium text-ink">Growth role:</span> {p.why}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm lg:col-span-2">
-          <h3 className="mb-2 text-sm font-semibold">Programme</h3>
-          <div className="scroll-thin overflow-x-auto">
-          <table className="w-full min-w-[560px] text-xs">
+        <div className="lg:col-span-2">
+        <div className="h-full rounded-xl border border-line bg-panel p-4 shadow-sm">
+          <h3 className="mb-2 text-sm font-semibold">₹10L marketing allocation (base)</h3>
+          <table className="w-full text-xs">
             <thead className="text-left text-muted">
               <tr>
-                <th className="py-1">Event</th>
-                <th>When / where</th>
-                <th>Artist cost</th>
-                <th>Growth role</th>
+                <th className="py-1">Channel</th>
+                <th className="whitespace-nowrap pl-2 text-right">Budget</th>
+                <th className="whitespace-nowrap pl-2 text-right">₹/visitor</th>
+                <th className="whitespace-nowrap pl-2 text-right">Visitors</th>
               </tr>
             </thead>
             <tbody>
-              {(plan.base.programme ?? PROGRAMME).map((p) => (
-                <tr key={p.name} className="border-t border-line align-top">
-                  <td className="py-1 pr-2 font-medium">{p.name}</td>
-                  <td className="pr-2 text-slate-600">
-                    {p.when}
-                    <br />
-                    {p.where}
+              {plan.base.channels.map((c) => (
+                <tr key={c.name} className="border-t border-line align-top">
+                  <td className="py-1 pr-2" title={c.basis}>
+                    {c.name}
                   </td>
-                  <td className="pr-2 text-slate-600">{p.artistFee}</td>
-                  <td className="text-slate-600">{p.why}</td>
+                  <td className="tabular whitespace-nowrap pl-2 text-right">{inr(c.budget, { compact: true })}</td>
+                  <td className="tabular whitespace-nowrap pl-2 text-right">{c.costPerAttendee ? inr(c.costPerAttendee) : "-"}</td>
+                  <td className="tabular whitespace-nowrap pl-2 text-right">{c.costPerAttendee ? num(c.budget / c.costPerAttendee) : "-"}</td>
                 </tr>
               ))}
+              <tr className="border-t border-line font-medium">
+                <td className="py-1">Directly bought / incentivised</td>
+                <td className="tabular whitespace-nowrap pl-2 text-right">{inr(plan.base.channels.reduce((a, c) => a + c.budget, 0), { compact: true })}</td>
+                <td />
+                <td className="tabular whitespace-nowrap pl-2 text-right">{num(res.base.marketing.attributableAttendees)}</td>
+              </tr>
             </tbody>
           </table>
-          </div>
+          <p className="mt-2 text-[11px] text-muted">{pct(res.base.marketing.organicShare)} of base visitors must come from headliners and brand pull. Riskiest assumption.</p>
+        </div>
         </div>
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
           <h3 className="mb-1 text-sm font-semibold">Entry layout</h3>
@@ -263,70 +320,60 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
-          <h3 className="mb-2 text-sm font-semibold">₹10L marketing allocation (base)</h3>
+      <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
+        <h3 className="mb-2 text-sm font-semibold">P&amp;L: must be profitable</h3>
+        <div className="scroll-thin overflow-x-auto">
           <table className="w-full text-xs">
             <thead className="text-left text-muted">
-              <tr>
-                <th className="py-1">Channel</th>
-                <th className="text-right">Budget</th>
-                <th className="text-right">₹/attendee</th>
-                <th className="text-right">Attendees</th>
+              <tr className="border-b border-line">
+                <th className="py-1.5 pr-3">Line</th>
+                <th className="whitespace-nowrap pr-3 text-right">{plan.base.name}</th>
+                <th className="whitespace-nowrap text-right">{plan.stretch.name}</th>
               </tr>
             </thead>
             <tbody>
-              {plan.base.channels.map((c) => (
-                <tr key={c.name} className="border-t border-line align-top">
-                  <td className="py-1 pr-2" title={c.basis}>
-                    {c.name}
-                  </td>
-                  <td className="tabular text-right">{inr(c.budget, { compact: true })}</td>
-                  <td className="tabular text-right">{c.costPerAttendee ? inr(c.costPerAttendee) : "-"}</td>
-                  <td className="tabular text-right">{c.costPerAttendee ? num(c.budget / c.costPerAttendee) : "-"}</td>
-                </tr>
-              ))}
-              <tr className="border-t border-line font-medium">
-                <td className="py-1">Directly bought / incentivised</td>
-                <td className="tabular text-right">{inr(plan.base.channels.reduce((a, c) => a + c.budget, 0), { compact: true })}</td>
-                <td />
-                <td className="tabular text-right">{num(res.base.marketing.attributableAttendees)}</td>
+              {plan.base.revenue.map((r, i) => {
+                const st = plan.stretch.revenue[i];
+                return (
+                  <tr key={r.name} className="border-b border-line/60" title={r.basis}>
+                    <td className="py-1 pr-3">
+                      {r.name.split(" (")[0]}
+                      <span className="ml-1 hidden text-muted sm:inline">{r.name.includes(" (") ? `(${r.name.split(" (").slice(1).join(" (")}` : ""}</span>
+                    </td>
+                    <td className="tabular whitespace-nowrap pr-3 text-right">{inr(r.units * r.price, { compact: true })}</td>
+                    <td className="tabular whitespace-nowrap text-right">{st ? inr(st.units * st.price, { compact: true }) : "-"}</td>
+                  </tr>
+                );
+              })}
+              <tr className="border-b border-line bg-slate-50 font-semibold">
+                <td className="py-1.5 pr-3">Revenue</td>
+                <td className="tabular whitespace-nowrap pr-3 text-right">{inr(res.base.revenue, { compact: true })}</td>
+                <td className="tabular whitespace-nowrap text-right">{inr(res.stretch.revenue, { compact: true })}</td>
+              </tr>
+              {plan.base.costs.map((c, i) => {
+                const st = plan.stretch.costs[i];
+                return (
+                  <tr key={c.name} className="border-b border-line/60 text-slate-600" title={c.basis}>
+                    <td className="py-1 pr-3">{c.name.split(" (")[0]}</td>
+                    <td className="tabular whitespace-nowrap pr-3 text-right">−{inr(c.amount, { compact: true })}</td>
+                    <td className="tabular whitespace-nowrap text-right">{st ? `−${inr(st.amount, { compact: true })}` : "-"}</td>
+                  </tr>
+                );
+              })}
+              <tr className="border-b border-line bg-slate-50 font-semibold">
+                <td className="py-1.5 pr-3">Costs</td>
+                <td className="tabular whitespace-nowrap pr-3 text-right">−{inr(res.base.cost, { compact: true })}</td>
+                <td className="tabular whitespace-nowrap text-right">−{inr(res.stretch.cost, { compact: true })}</td>
+              </tr>
+              <tr className="font-semibold">
+                <td className="py-1.5 pr-3">Profit</td>
+                <td className={clsx("tabular whitespace-nowrap pr-3 text-right", res.base.profit >= 0 ? "text-emerald-700" : "text-rose-700")}>{inr(res.base.profit, { compact: true })}</td>
+                <td className={clsx("tabular whitespace-nowrap text-right", res.stretch.profit >= 0 ? "text-emerald-700" : "text-rose-700")}>{inr(res.stretch.profit, { compact: true })}</td>
               </tr>
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-muted">{pct(res.base.marketing.organicShare)} of base visitors must come from headliners and brand pull. Riskiest assumption.</p>
         </div>
-        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
-          <h3 className="mb-2 text-sm font-semibold">P&amp;L (must be profitable)</h3>
-          <div className="grid grid-cols-2 gap-4 text-xs">
-            {(["base", "stretch"] as const).map((sc) => (
-              <div key={sc}>
-                <div className="mb-1 font-semibold text-muted">{plan[sc].name}</div>
-                {plan[sc].revenue.map((r) => (
-                  <div key={r.name} className="flex justify-between gap-2" title={r.basis}>
-                    <span className="truncate">{r.name}</span>
-                    <span className="tabular">{inr(r.units * r.price, { compact: true })}</span>
-                  </div>
-                ))}
-                <div className="mt-1 flex justify-between border-t border-line pt-1 font-medium">
-                  <span>Revenue</span>
-                  <span>{inr(res[sc].revenue, { compact: true })}</span>
-                </div>
-                {plan[sc].costs.map((c) => (
-                  <div key={c.name} className="flex justify-between gap-2 text-slate-600" title={c.basis}>
-                    <span className="truncate">{c.name}</span>
-                    <span className="tabular">−{inr(c.amount, { compact: true })}</span>
-                  </div>
-                ))}
-                <div className={clsx("mt-1 flex justify-between border-t border-line pt-1 font-semibold", res[sc].profit >= 0 ? "text-emerald-700" : "text-rose-700")}>
-                  <span>Profit</span>
-                  <span>{inr(res[sc].profit, { compact: true })}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="mt-2 text-[11px] text-muted">Assumptions except artist fees (₹2-5L per act per night). Hover a line for its basis.</p>
-        </div>
+        <p className="mt-2 text-[11px] text-muted">Bottom-up: every line is units × price. Benchmarks: IIT (ISM) Srijan rate card, the 2025 dataset&apos;s ₹93k average deal, Mood Indigo accommodation pricing. Hover a line for its basis.</p>
       </div>
 
       <div className="flex items-center gap-2">

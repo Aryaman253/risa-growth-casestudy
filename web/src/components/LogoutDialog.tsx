@@ -25,6 +25,9 @@ export function LogoutDialog({ open, onClose, variant = "attendee" }: { open: bo
   const logout = async () => {
     setBusy(true);
     await fetch("/api/auth/logout", { method: "POST" });
+    try {
+      localStorage.removeItem("cf_greeted_cora"); // Cora greets again after the next login
+    } catch {}
     onClose();
     setBusy(false);
     router.push("/");

@@ -170,7 +170,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
             <Menu size={20} />
           </button>
           <div className="min-w-0 flex-1">
-            <div className={clsx("text-[10px] font-semibold uppercase tracking-wider", track === "sponsors" ? "text-emerald-600" : "text-indigo-600")}>{track === "sponsors" ? "Sponsorship" : "Attendees"}</div>
+            <div className={clsx("text-[10px] font-semibold uppercase tracking-wider", !pageTrack ? "text-slate-500" : track === "sponsors" ? "text-emerald-600" : "text-indigo-600")}>{!pageTrack ? "Team" : track === "sponsors" ? "Sponsorship" : "Attendees"}</div>
             <div className="truncate text-sm font-semibold leading-tight">{pageTitle(pathname)}</div>
           </div>
           {showAsOf && (
@@ -258,7 +258,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
 
       <LogoutDialog variant="staff" open={confirmLogout} onClose={() => setConfirmLogout(false)} />
       <BottomIsland items={ISLAND[track]} tone={track === "sponsors" ? "emerald" : "indigo"} suffix={`?asOf=${asOf}`} />
-      <ChatDock who="cora" title="Cora" subtitle="Staff growth copilot · grounded in live data">
+      <ChatDock who="cora" title="Cora" subtitle="Staff growth copilot · grounded in live data" greeting="Hey, I’m Cora, your AI crew-mate. Ask me about any number here.">
         <CoraChat asOf={asOf} />
       </ChatDock>
     </div>

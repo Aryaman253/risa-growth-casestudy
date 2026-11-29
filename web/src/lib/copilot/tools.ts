@@ -55,6 +55,29 @@ export const TOOL_DECLARATIONS = [
     },
   },
   {
+    name: "query_sponsor_records",
+    description:
+      "Flexible, exact counting over the deduplicated SPONSOR dataset (2025) for questions the other sponsor tools don't cover: brands by industry or owner, outreach interactions by week, outcome or campaign, qualification statuses, opportunities by stage, support type or owner with proposed/confirmed value. As-of safe: later records are excluded and statuses/stages are the latest version on/before the date.",
+    parametersJsonSchema: {
+      type: "object",
+      properties: {
+        table: { type: "string", enum: ["brands", "interactions", "qualification", "opportunities"] },
+        as_of: { type: "string", description: "YYYY-MM-DD cutoff (end of day IST)." },
+        date_from: { type: "string", description: "YYYY-MM-DD inclusive (interactions: occurred_at; opportunities: created_at; brands: created_at)." },
+        date_to: { type: "string", description: "YYYY-MM-DD inclusive." },
+        campaign: { type: "string", description: "Sponsor campaign id or name (brands: touched by that campaign)." },
+        industry: { type: "string", description: "Brand industry filter (approximate match)." },
+        event_type: { type: "string", description: "interactions only, e.g. email_sent, reply, meeting_held." },
+        outcome: { type: "string", description: "interactions only." },
+        stage: { type: "string", description: "opportunities only: as-of stage, e.g. proposal, negotiating, confirmed, lost." },
+        status: { type: "string", description: "qualification only: as-of status, e.g. qualified, engaged, unqualified, dormant." },
+        group_by: { type: "string", enum: ["none", "campaign", "industry", "owner", "week", "month", "event_type", "outcome", "stage", "status", "support_type"] },
+        measure: { type: "string", enum: ["rows", "distinct_brands", "proposed_value", "confirmed_value"], description: "Values only for opportunities." },
+      },
+      required: ["table"],
+    },
+  },
+  {
     name: "query_records",
     description:
       "Flexible, exact counting over the deduplicated source records for questions the other tools don't cover (e.g. cancellations by campaign in a date range, manual vs scanner check-ins, email opens by week, spend by day). Returns grouped values. Uses only fields that exist in the data.",
@@ -350,6 +373,78 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
           unattributed: s.unattributed,
         },
       };
+    }
+    case "query_sponsor_records": {
+      const sp = ctx.sponsor;
+      if (!sp) throw new Error("Sponsor dataset is not loaded.");
+      const asOf = (args.as_of as string) ?? ctx.defaultAsOf;
+      const cut = endOfIstDay(asOf);
+      const from = args.date_from ? endOfIstDay(String(args.date_from)) - 86400000 : -Infinity;
+      const to = args.date_to ? endOfIstDay(String(args.date_to)) : Infinity;
+      const inRange = (t: number | null) => t !== null && t <= cut && t > from && t <= to;
+      const brand = new Map(sp.brands.map((b) => [b.brand_id, b]));
+      const camp = args.campaign ? fuzzyPick(String(args.campaign), sp.campaigns, (c) => [c.id, c.name, c.channel ?? ""]) : null;
+      if (args.campaign && !camp) throw new Error(`No sponsor campaign matches "${args.campaign}". Campaigns: ${sp.campaigns.map((c) => c.name).join(", ")}`);
+      const cname = new Map(sp.campaigns.map((c) => [c.id, c.name]));
+      const like = (v: string | null | undefined, q: unknown) => !q || (v ?? "").toLowerCase().includes(String(q).toLowerCase());
+      const week = (t: number) => {
+        const d = new Date(t + 5.5 * 3600000);
+        const day = (d.getUTCDay() + 6) % 7;
+        return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day)).toISOString().slice(0, 10);
+      };
+      type Row = { brand_id: string; campaign: string | null; industry: string | null; owner: string | null; t: number | null; event_type?: string; outcome?: string | null; stage?: string; status?: string; support_type?: string; proposed?: number; confirmed?: number };
+      let rows: Row[] = [];
+      const table = String(args.table);
+      if (table === "brands") {
+        const touched = camp ? new Set(sp.interactions.filter((i) => i.campaign_id === camp.id && i.occurred_at <= cut).map((i) => i.brand_id)) : null;
+        rows = sp.brands.filter((b) => (b.created_at === null || b.created_at <= cut) && (!touched || touched.has(b.brand_id))).map((b) => ({ brand_id: b.brand_id, campaign: camp?.name ?? null, industry: b.industry, owner: b.owner_name, t: b.created_at }));
+        if (args.date_from || args.date_to) rows = rows.filter((r) => inRange(r.t));
+      } else if (table === "interactions") {
+        rows = sp.interactions
+          .filter((i) => inRange(i.occurred_at) && (!camp || i.campaign_id === camp.id) && like(i.event_type, args.event_type) && like(i.outcome, args.outcome))
+          .map((i) => ({ brand_id: i.brand_id, campaign: i.campaign_id ? cname.get(i.campaign_id) ?? i.campaign_id : null, industry: brand.get(i.brand_id)?.industry ?? null, owner: brand.get(i.brand_id)?.owner_name ?? null, t: i.occurred_at, event_type: i.event_type, outcome: i.outcome }));
+      } else if (table === "qualification") {
+        const latest = new Map<string, (typeof sp.qualification)[number]>();
+        for (const q of sp.qualification) if (q.effective_at <= cut && (!latest.get(q.brand_id) || latest.get(q.brand_id)!.effective_at <= q.effective_at)) latest.set(q.brand_id, q);
+        rows = [...latest.values()]
+          .filter((q) => (!camp || q.campaign_id === camp.id) && like(q.status, args.status))
+          .map((q) => ({ brand_id: q.brand_id, campaign: q.campaign_id ? cname.get(q.campaign_id) ?? q.campaign_id : null, industry: brand.get(q.brand_id)?.industry ?? null, owner: brand.get(q.brand_id)?.owner_name ?? null, t: q.effective_at, status: q.status }));
+      } else if (table === "opportunities") {
+        const hist = new Map<string, (typeof sp.oppHistory)[number]>();
+        for (const h of sp.oppHistory) if (h.effective_at <= cut && (!hist.get(h.opportunity_id) || hist.get(h.opportunity_id)!.effective_at <= h.effective_at)) hist.set(h.opportunity_id, h);
+        rows = sp.opportunities
+          .filter((o) => o.created_at <= cut && hist.has(o.opportunity_id) && (!camp || o.campaign_id === camp.id))
+          .map((o) => {
+            const h = hist.get(o.opportunity_id)!;
+            return { brand_id: o.brand_id, campaign: o.campaign_name, industry: brand.get(o.brand_id)?.industry ?? null, owner: h.owner_name, t: o.created_at, stage: h.stage, support_type: o.support_type, proposed: h.proposed_value, confirmed: h.confirmed_value };
+          })
+          .filter((r) => like(r.stage, args.stage));
+        if (args.date_from || args.date_to) rows = rows.filter((r) => inRange(r.t));
+      } else throw new Error("table must be brands, interactions, qualification or opportunities");
+      if (args.industry) rows = rows.filter((r) => like(r.industry, args.industry));
+      const by = String(args.group_by ?? "none");
+      const measure = String(args.measure ?? "rows");
+      if ((measure === "proposed_value" || measure === "confirmed_value") && table !== "opportunities") throw new Error("Values exist only for opportunities.");
+      const key = (r: Row): string => {
+        switch (by) {
+          case "campaign": return r.campaign ?? "(none)";
+          case "industry": return r.industry ?? "(unknown)";
+          case "owner": return r.owner ?? "(unassigned)";
+          case "week": return r.t === null ? "(no date)" : week(r.t);
+          case "month": return r.t === null ? "(no date)" : istDate(r.t).slice(0, 7);
+          case "event_type": return r.event_type ?? "-";
+          case "outcome": return r.outcome ?? "(none)";
+          case "stage": return r.stage ?? "-";
+          case "status": return r.status ?? "-";
+          case "support_type": return r.support_type ?? "-";
+          default: return "all";
+        }
+      };
+      const groups = new Map<string, Row[]>();
+      for (const r of rows) groups.set(key(r), [...(groups.get(key(r)) ?? []), r]);
+      const val = (g: Row[]) => (measure === "distinct_brands" ? new Set(g.map((r) => r.brand_id)).size : measure === "proposed_value" ? g.reduce((a, r) => a + (r.proposed ?? 0), 0) : measure === "confirmed_value" ? g.reduce((a, r) => a + (r.confirmed ?? 0), 0) : g.length);
+      const out = [...groups.entries()].map(([k, g]) => ({ group: k, value: val(g) })).sort((a, b) => (by === "week" || by === "month" ? a.group.localeCompare(b.group) : b.value - a.value));
+      return { summary: `${table}: ${rows.length} rows${camp ? ` · ${camp.name}` : ""}`, result: { table, as_of: asOf, campaign: camp?.name ?? null, measure, group_by: by, total: val(rows), groups: out.slice(0, 60) } };
     }
     case "query_records": {
       const asOf = validDate(args.as_of, ctx.defaultAsOf);

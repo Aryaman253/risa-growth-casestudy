@@ -93,3 +93,25 @@ describe("Cora sponsor tools", async () => {
     expect(c.proposals[0]).toMatchObject({ kind: "update_opportunity", payload: { opportunity_id: "O054", stage: "partner_confirmed" } });
   });
 });
+
+describe("query_sponsor_records is grounded in the sponsor dataset", async () => {
+  const { loadSponsorSourceRaw } = await import("../../sponsor/source");
+  const raw = await loadSourceRaw();
+  const sponsor = await loadSponsorSourceRaw();
+  const ctx = (): ToolContext => ({ raw, sponsor, defaultAsOf: "2025-04-20", tasks: [], plan: null, today: "2026-11-29", proposals: [] });
+
+  it("confirmed opportunities and value match the sponsor engine", async () => {
+    const n = (await runTool("query_sponsor_records", { table: "opportunities", stage: "confirmed" }, ctx())).result as { total: number };
+    const v = (await runTool("query_sponsor_records", { table: "opportunities", stage: "confirmed", measure: "confirmed_value" }, ctx())).result as { total: number };
+    expect(n.total).toBe(24);
+    expect(v.total).toBe(2240000);
+  });
+
+  it("groups brands by industry and respects the as-of date", async () => {
+    const all = (await runTool("query_sponsor_records", { table: "brands", group_by: "industry" }, ctx())).result as { total: number; groups: { group: string; value: number }[] };
+    expect(all.total).toBe(180);
+    expect(all.groups.length).toBeGreaterThan(1);
+    const early = (await runTool("query_sponsor_records", { table: "opportunities", stage: "confirmed", as_of: "2025-02-01" }, ctx())).result as { total: number };
+    expect(early.total).toBeLessThan(24);
+  });
+});

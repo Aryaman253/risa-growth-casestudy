@@ -64,8 +64,11 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
         </Card>
       )}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Metric definitions" subtitle="Used identically by the dashboard and the copilot">
-          <dl className="space-y-2 text-xs">
+        <details className="rounded-xl border border-line bg-panel px-4 py-3 shadow-sm">
+          <summary className="cursor-pointer select-none text-sm font-semibold text-ink">
+            Metric definitions <span className="ml-1 text-xs font-normal text-muted">({Object.keys(METRIC_DEFINITIONS).length}, used by the dashboard and Cora)</span>
+          </summary>
+          <dl className="mt-3 space-y-2 text-xs">
             {Object.entries(METRIC_DEFINITIONS).map(([k, v]) => (
               <div key={k}>
                 <dt className="font-mono text-slate-800">{k}</dt>
@@ -73,14 +76,17 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
               </div>
             ))}
           </dl>
-        </Card>
-        <Card title="Source pack notes" subtitle={pack.source_file}>
-          <ul className="list-disc space-y-1 pl-4 text-xs text-slate-600">
+        </details>
+        <details className="rounded-xl border border-line bg-panel px-4 py-3 shadow-sm">
+          <summary className="cursor-pointer select-none text-sm font-semibold text-ink">
+            Source pack notes <span className="ml-1 text-xs font-normal text-muted">({pack.source_file})</span>
+          </summary>
+          <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-slate-600">
             {pack.readme.map((r) => (
               <li key={r}>{r}</li>
             ))}
           </ul>
-        </Card>
+        </details>
       </div>
       <Card title="Audit log" subtitle="Every write, who made it and what changed">
         {audit.length ? (
@@ -95,7 +101,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
                     <td className="pr-3">
                       {a.entity} {a.entity_id}
                     </td>
-                    <td className="max-w-md truncate font-mono text-[10px] text-slate-500">{JSON.stringify(a.detail)}</td>
+                    <td className="hidden max-w-md truncate font-mono text-[10px] text-slate-500 md:table-cell">{JSON.stringify(a.detail)}</td>
                   </tr>
                 ))}
               </tbody>

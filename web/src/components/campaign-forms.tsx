@@ -118,6 +118,7 @@ export interface DailyRowView {
   origin: string;
 }
 
+const FIELD_LABEL: Record<string, string> = { impressions: "Impressions", clicks: "Clicks", reported_reach: "Reported reach", landing_page_sessions: "Landing sessions", registration_starts: "Form starts", marketing_spend_inr: "Net spend ₹" };
 const NUM_FIELDS = ["impressions", "clicks", "landing_page_sessions", "registration_starts", "marketing_spend_inr"] as const;
 
 export function DailyEditor({ campaignId, rows, defaultDate }: { campaignId: string; rows: DailyRowView[]; defaultDate: string }) {
@@ -147,10 +148,16 @@ export function DailyEditor({ campaignId, rows, defaultDate }: { campaignId: str
     <div className="space-y-3">
       <div className="rounded-lg border border-dashed border-line p-3">
         <div className="mb-2 text-xs font-medium text-slate-600">Add a daily entry (spend, platform counts): analytics recompute immediately</div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
-          <input type="date" className={inputCls} value={add.activity_date} onChange={(e) => setAdd({ ...add, activity_date: e.target.value })} />
+        <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-4">
+          <label className="space-y-0.5 text-[11px] text-muted">
+            <span>Date</span>
+            <input type="date" className={inputCls} value={add.activity_date} onChange={(e) => setAdd({ ...add, activity_date: e.target.value })} />
+          </label>
           {NUM_FIELDS.map((f) => (
-            <input key={f} type="number" placeholder={f.replace("_inr", " ₹").replaceAll("_", " ")} className={inputCls} value={add[f] ?? ""} onChange={(e) => setAdd({ ...add, [f]: e.target.value })} />
+            <label key={f} className="space-y-0.5 text-[11px] text-muted">
+              <span>{FIELD_LABEL[f] ?? f}</span>
+              <input type="number" placeholder="0" className={inputCls} value={add[f] ?? ""} onChange={(e) => setAdd({ ...add, [f]: e.target.value })} />
+            </label>
           ))}
           <button
             className={btnPrimary}

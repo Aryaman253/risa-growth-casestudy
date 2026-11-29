@@ -41,3 +41,11 @@ body {
 [data-over="true"] .hdr-link { color: #fff; }
 [data-over="true"] .hdr-sub { color: rgba(255, 255, 255, 0.8); }
 [data-over="true"] .hdr-ghost { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+
+/* One-time mascot greeting: pops out from the mascot's side. */
+@keyframes greet-pop {
+  0% { opacity: 0; transform: translateX(12px) scale(0.85); }
+  100% { opacity: 1; transform: none; }
+}
+.greet-pop { animation: greet-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; transform-origin: right center; }
+@media (prefers-reduced-motion: reduce) { .greet-pop { animation: none; } }

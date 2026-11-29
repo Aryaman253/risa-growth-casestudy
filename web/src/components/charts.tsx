@@ -80,7 +80,7 @@ export function DailySpendChart({ data }: { data: { date: string; spend: number;
         <ComposedChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#eef0f3" />
           <XAxis dataKey="date" tickFormatter={fmtDay} tick={{ fontSize: 11 }} minTickGap={24} />
-          <YAxis yAxisId="l" tick={{ fontSize: 11 }} width={44} tickFormatter={(v) => `₹${Math.round(Number(v) / 1000)}k`} />
+          <YAxis yAxisId="l" tick={{ fontSize: 11 }} width={44} domain={[0, "auto"]} allowDataOverflow tickFormatter={(v) => `₹${Math.round(Number(v) / 1000)}k`} />
           <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} width={32} />
           <Tooltip content={<Bridge onChange={setHover} />} cursor={{ fill: "#f1f5f9" }} />
           <Legend wrapperStyle={legendStyle} />
@@ -135,7 +135,7 @@ export function CampaignDailyChart({ data }: { data: { date: string; spend: numb
         <ComposedChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#eef0f3" />
           <XAxis dataKey="date" tickFormatter={fmtDay} tick={{ fontSize: 11 }} minTickGap={24} />
-          <YAxis yAxisId="l" tick={{ fontSize: 11 }} width={44} tickFormatter={(v) => `₹${Math.round(Number(v) / 1000)}k`} />
+          <YAxis yAxisId="l" tick={{ fontSize: 11 }} width={44} domain={[0, "auto"]} allowDataOverflow tickFormatter={(v) => `₹${Math.round(Number(v) / 1000)}k`} />
           <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} width={28} />
           <Tooltip content={<Bridge onChange={setHover} />} cursor={{ fill: "#f1f5f9" }} />
           <Legend wrapperStyle={legendStyle} />

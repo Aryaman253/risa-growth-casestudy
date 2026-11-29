@@ -302,7 +302,7 @@ export function sensitivity(s: Scenario, worse = 0.1): { input: string; basis: s
 
 export const WHY_MUMBAI = [
   { k: "Biggest student pool", v: "University of Mumbai alone has 781 affiliated colleges and 5-7 lakh students within commute." },
-  { k: "Proven demand on this campus", v: "Mood Indigo draws ~1.6 lakh footfall at IIT Bombay: the venue already handles fest crowds." },
+  { k: "Artists and creators based here", v: "Most of India's artists, music labels and creators are in Mumbai: lower artist travel costs and easy creator content." },
   { k: "Reachable", v: "Central-line rail (Kanjurmarg) and the Powai road network put most colleges within 90 minutes." },
   { k: "Sponsors nearby", v: "India's media and brand capital: most sponsor HQs and agencies are in the city." },
 ];

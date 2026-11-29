@@ -9,12 +9,12 @@ import { getSession } from "@/lib/auth";
 export const viewport: Viewport = { themeColor: "#020617" };
 
 const TILES = [
-  { img: "/img/home-concerts.jpg", t: "Night concerts", tag: "Two nights at the Gymkhana", span: "md:col-span-2 md:row-span-2" },
-  { img: "/img/home-competitions.jpg", t: "Competitions", tag: "Dance, music, drama, quiz", span: "" },
-  { img: "/img/home-wallart.jpg", t: "Live wall art", tag: "Watch the campus get painted", span: "" },
-  { img: "/img/home-comedy.jpg", t: "Stand-up & open mic", tag: "Afternoons at the OAT", span: "" },
-  { img: "/img/home-workshops.jpg", t: "Workshops", tag: "Learn from the makers", span: "" },
-  { img: "/img/home-food.jpg", t: "Food & flea market", tag: "Street food till late", span: "md:col-span-2" },
+  { img: "/img/home-concerts.jpg", t: "Night concerts", tag: "Headliner + opener, both nights at the Gymkhana", when: "Both nights · 7:30 pm", span: "md:col-span-2 md:row-span-2" },
+  { img: "/img/home-competitions.jpg", t: "Competitions", tag: "Dance, music, drama, fashion, quiz, debate", when: "Both days", span: "" },
+  { img: "/img/home-wallart.jpg", t: "Live wall art", tag: "Watch the campus get painted", when: "Around SAC", span: "" },
+  { img: "/img/home-comedy.jpg", t: "Stand-up & open mic", tag: "Comedy, open mic and informals", when: "Afternoons · OAT", span: "" },
+  { img: "/img/home-workshops.jpg", t: "Workshops", tag: "Hands-on sessions with artists and makers", when: "Lecture halls", span: "" },
+  { img: "/img/home-food.jpg", t: "Food & flea market", tag: "Street food, indie stalls and brand pop-ups till late. UPI and cards accepted", when: "All day · near Gymkhana", span: "col-span-2 md:col-span-4" },
 ];
 
 export default async function Landing() {
@@ -94,9 +94,10 @@ export default async function Landing() {
             <Link key={t.t} href="/events" className={`group relative overflow-hidden rounded-2xl ${t.span} ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
               <Image src={t.img} alt={t.t} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+              <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">{t.when}</span>
               <div className="absolute bottom-0 p-4 text-white">
                 <div className={`font-bold leading-tight ${i === 0 ? "text-2xl md:text-3xl" : "text-base"}`}>{t.t}</div>
-                <div className="text-xs text-white/80">{t.tag}</div>
+                <div className="text-xs text-white/85">{t.tag}</div>
               </div>
             </Link>
           ))}
@@ -109,10 +110,10 @@ export default async function Landing() {
           <h2 className="text-3xl font-black tracking-tight">Getting in</h2>
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
-              { icon: GraduationCap, t: "Verify", d: "College email + ID" },
-              { icon: QrCode, t: "Get your QR", d: "One pass, both days" },
-              { icon: ShieldCheck, t: "Main Gate", d: "Only campus entry" },
-              { icon: Moon, t: "Gymkhana", d: "Concert entry points" },
+              { icon: GraduationCap, t: "Verify", d: "College email + ID", more: "Academic emails (.ac.in, .edu) verify instantly; others within 24-48 h." },
+              { icon: QrCode, t: "Get your QR", d: "One pass, both days", more: "It lives in My pass. Save a screenshot in case the network is patchy." },
+              { icon: ShieldCheck, t: "Main Gate", d: "Only campus entry", more: "Show your QR and ID. Nearest stations: Kanjurmarg and Vikhroli." },
+              { icon: Moon, t: "Gymkhana", d: "Concert entry points", more: "Open at 5:30 pm; concerts from about 7:30. Entry closes at safe capacity." },
             ].map((x, i) => (
               <div key={x.t} className="rounded-2xl bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between">
@@ -121,6 +122,7 @@ export default async function Landing() {
                 </div>
                 <div className="mt-3 font-semibold">{x.t}</div>
                 <div className="text-sm text-slate-500">{x.d}</div>
+                <div className="mt-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-500">{x.more}</div>
               </div>
             ))}
           </div>
@@ -132,16 +134,24 @@ export default async function Landing() {
         <h2 className="text-3xl font-black tracking-tight">Passes</h2>
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            { icon: GraduationCap, t: "Students", p: "Free", d: "Everything, after verification", hl: true },
-            { icon: Ticket, t: "Day entry", p: "Free", d: "Non-students, with govt ID" },
-            { icon: Moon, t: "Night concert", p: `₹${PRICES.night_concert}`, d: "Non-students, per night" },
-            { icon: Crown, t: "VIP", p: `₹${PRICES.vip}`, d: "Fast lane + front zone" },
+            { icon: GraduationCap, t: "Students", p: "Free", d: "Everything, after verification", perks: ["All daytime events", "Both night concerts", "Compete in any event"], hl: true },
+            { icon: Ticket, t: "Day entry", p: "Free", d: "Non-students, with govt ID", perks: ["Daytime events, both days", "Food court and flea market", "18+ with a photo ID"] },
+            { icon: Moon, t: "Night concert", p: `₹${PRICES.night_concert}`, d: "Non-students, per night", perks: ["One Gymkhana night", "Buy in My pass", "Cancellable before the fest"] },
+            { icon: Crown, t: "VIP", p: `₹${PRICES.vip}`, d: "Fast lane + front zone", perks: ["Dedicated VIP entry lane", "Front zone at the concerts", "Add-on to any pass"] },
           ].map((x) => (
-            <div key={x.t} className={`rounded-2xl border p-4 ${x.hl ? "border-orange-300 bg-orange-50/70" : "border-slate-200"}`}>
+            <div key={x.t} className={`flex flex-col rounded-2xl border p-4 ${x.hl ? "border-orange-300 bg-orange-50/70" : "border-slate-200"}`}>
               <x.icon className="text-orange-600" size={20} />
               <div className="mt-2 text-sm font-semibold text-slate-600">{x.t}</div>
               <div className="text-2xl font-black">{x.p}</div>
               <div className="text-xs text-slate-500">{x.d}</div>
+              <ul className="mt-3 space-y-1 border-t border-slate-200/70 pt-3 text-xs text-slate-600">
+                {x.perks.map((k) => (
+                  <li key={k} className="flex gap-1.5">
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-orange-500" />
+                    {k}
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
@@ -149,6 +159,7 @@ export default async function Landing() {
           <BedDouble className="shrink-0 text-orange-600" size={20} />
           <span>
             <b>Campus stay</b> · ₹{PRICES.accommodation_2n} for 2 nights
+            <span className="block text-xs text-slate-500">For verified students from outside Mumbai: hostel bedding, check in 10 April at the SAC desk, check out 12 April.</span>
           </span>
         </div>
       </section>
