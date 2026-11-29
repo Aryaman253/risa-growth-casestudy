@@ -1,4 +1,4 @@
-import { db, hasDb } from "./client";
+import { db, hasDb, withTimeout } from "./client";
 import { DATA_TABLES, SCHEMA_SQL } from "./schema";
 import { DEFAULT_TEAM, normalize, type RawTables } from "../engine/normalize";
 import { loadSourcePack } from "../engine/source";
@@ -39,9 +39,9 @@ export async function dbStatus(): Promise<{ configured: boolean; initialized: bo
   if (!hasDb()) return { configured: false, initialized: false, seededAt: null };
   try {
     const sql = db();
-    const t = await sql`select to_regclass('public.app_meta') as t`;
+    const t = await withTimeout(sql`select to_regclass('public.app_meta') as t`, 15000, "status");
     if (!t[0].t) return { configured: true, initialized: false, seededAt: null };
-    const seeded = await getMeta<string>("seeded_at");
+    const seeded = await withTimeout(getMeta<string>("seeded_at"), 15000, "seeded_at");
     return { configured: true, initialized: !!seeded, seededAt: seeded };
   } catch (e) {
     return { configured: true, initialized: false, seededAt: null, error: (e as Error).message };
@@ -119,39 +119,58 @@ export async function seedFromSource(actor: string, resetTasks = false) {
 let cache: { version: string; raw: RawData } | null = null;
 let sourceCache: RawData | null = null;
 
-export async function getRaw(): Promise<{ raw: RawData; mode: "database" | "source-readonly" }> {
-  if (!hasDb()) {
-    if (!sourceCache) sourceCache = normalize((await loadSourcePack()).tables);
-    return { raw: sourceCache, mode: "source-readonly" };
-  }
-  const st = await dbStatus();
-  if (!st.initialized) {
-    if (!sourceCache) sourceCache = normalize((await loadSourcePack()).tables);
-    return { raw: sourceCache, mode: "source-readonly" };
-  }
-  const sql = db();
-  const v = String((await getMeta("data_version")) ?? "0");
-  if (cache && cache.version === v) return { raw: cache.raw, mode: "database" };
-  const [event, targets, team, campaigns, daily, people, interactions, registrations, history, checkins] = await Promise.all([
-    sql`select * from event`,
-    sql`select * from targets order by effective_at, row_id`,
-    sql`select * from team order by owner_id`,
-    sql`select * from campaigns order by campaign_id`,
-    sql`select row_id, activity_id, campaign_id, campaign_name, owner_id, activity_date::text as activity_date, impressions, clicks, reported_reach, landing_page_sessions, registration_starts, marketing_spend_inr, platform, origin from daily_marketing order by row_id`,
-    sql`select person_id, person_name, person_type, first_seen_at, first_touch_source, first_campaign_id, first_campaign_name, owner_id from people order by row_id`,
-    sql`select interaction_id, person_id, campaign_id, occurred_at, event_type from interactions order by row_id`,
-    sql`select registration_id, person_id, campaign_id, registered_at from registrations order by row_id`,
-    sql`select history_id, registration_id, person_id, campaign_id, effective_at, status from registration_history order by row_id`,
-    sql`select event_id, person_id, registration_id, campaign_id, occurred_at, result, verification, source from checkins order by row_id`,
-  ]);
+let inflight: Promise<RawData> | null = null;
+let lastDbError: string | null = null;
+export function getLastDbError() {
+  return lastDbError;
+}
+
+async function loadFromDb(sql: ReturnType<typeof db>): Promise<RawData> {
+  const q = <T,>(label: string, p: Promise<T>) => withTimeout(p, 25000, label);
+  // Sequential on purpose: one query at a time through the transaction pooler.
+  const event = await q("event", sql`select * from event`);
+  const targets = await q("targets", sql`select * from targets order by effective_at, row_id`);
+  const team = await q("team", sql`select * from team order by owner_id`);
+  const campaigns = await q("campaigns", sql`select * from campaigns order by campaign_id`);
+  const daily = await q("daily_marketing", sql`select row_id, activity_id, campaign_id, campaign_name, owner_id, activity_date::text as activity_date, impressions, clicks, reported_reach, landing_page_sessions, registration_starts, marketing_spend_inr, platform, origin from daily_marketing order by row_id`);
+  const people = await q("people", sql`select person_id, person_name, person_type, first_seen_at, first_touch_source, first_campaign_id, first_campaign_name, owner_id from people order by row_id`);
+  const interactions = await q("interactions", sql`select interaction_id, person_id, campaign_id, occurred_at, event_type from interactions order by row_id`);
+  const registrations = await q("registrations", sql`select registration_id, person_id, campaign_id, registered_at from registrations order by row_id`);
+  const history = await q("registration_history", sql`select history_id, registration_id, person_id, campaign_id, effective_at, status from registration_history order by row_id`);
+  const checkins = await q("checkins", sql`select event_id, person_id, registration_id, campaign_id, occurred_at, result, verification, source from checkins order by row_id`);
+  const d = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v));
   const tables: RawTables = {
-    event: [...event].map((e) => ({ ...e, history_start: String(e.history_start instanceof Date ? e.history_start.toISOString().slice(0, 10) : e.history_start), history_end: String(e.history_end instanceof Date ? e.history_end.toISOString().slice(0, 10) : e.history_end) })),
+    event: [...event].map((e) => ({ ...e, history_start: d(e.history_start), history_end: d(e.history_end) })),
     targets: [...targets], team: [...team], campaigns: [...campaigns], daily_marketing: [...daily], people: [...people],
     interactions: [...interactions], registrations: [...registrations], registration_history: [...history], checkins: [...checkins],
   };
-  const raw = normalize(tables);
-  cache = { version: v, raw };
-  return { raw, mode: "database" };
+  return normalize(tables);
+}
+
+async function sourceRaw() {
+  if (!sourceCache) sourceCache = normalize((await loadSourcePack()).tables);
+  return sourceCache;
+}
+
+export async function getRaw(): Promise<{ raw: RawData; mode: "database" | "source-readonly"; error?: string }> {
+  if (!hasDb()) return { raw: await sourceRaw(), mode: "source-readonly" };
+  try {
+    const st = await dbStatus();
+    if (!st.initialized) return { raw: await sourceRaw(), mode: "source-readonly", error: st.error };
+    const sql = db();
+    const v = String((await withTimeout(getMeta("data_version"), 15000, "data_version")) ?? "0");
+    if (cache && cache.version === v) return { raw: cache.raw, mode: "database" };
+    // Share one load between concurrent requests in this instance.
+    if (!inflight) inflight = loadFromDb(sql).finally(() => (inflight = null));
+    const raw = await inflight;
+    cache = { version: v, raw };
+    lastDbError = null;
+    return { raw, mode: "database" };
+  } catch (e) {
+    lastDbError = (e as Error).message;
+    console.error("getRaw failed, serving read-only source:", lastDbError);
+    return { raw: await sourceRaw(), mode: "source-readonly", error: lastDbError };
+  }
 }
 
 // ---------- Write path ----------

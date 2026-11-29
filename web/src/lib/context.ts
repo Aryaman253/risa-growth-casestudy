@@ -17,8 +17,8 @@ export function parseAsOf(v: string | string[] | undefined): string {
 }
 
 export async function getContext(asOf: string, expectedShowRate?: number) {
-  const { raw, mode } = await getRaw();
+  const { raw, mode, error } = await getRaw();
   const snapshot = buildSnapshot(raw, { asOf, expectedShowRate });
   const diagnosis = diagnose(snapshot);
-  return { raw, mode, snapshot, diagnosis };
+  return { raw, mode, snapshot, diagnosis, dbError: error };
 }

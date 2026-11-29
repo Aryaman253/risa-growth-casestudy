@@ -8,7 +8,7 @@ import { istDate } from "@/lib/engine/normalize";
 export default async function Overview({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const asOf = parseAsOf(sp.asOf);
-  const { snapshot: s, diagnosis: d } = await getContext(asOf);
+  const { snapshot: s, diagnosis: d, dbError } = await getContext(asOf);
   const T = s.totals;
   const g = s.target;
   const post = s.phase === "post-event";
@@ -29,6 +29,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         }
       />
 
+      {dbError && <Note tone="warn">Database unavailable ({dbError}) — showing the read-only original dataset. Edits are disabled until it recovers.</Note>}
       {s.coverage.asOfOutsideCoverage && <Note tone="warn">Selected date is outside the source coverage ({s.coverage.start} → {s.coverage.end}).</Note>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
