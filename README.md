@@ -24,9 +24,10 @@ This repo holds the working product: an analytics dashboard, a campaign and task
 3. Create an API key at https://aistudio.google.com/apikey.
 
 **Vercel (Hobby, free)**
-4. Import the GitHub repo and set **Root Directory = `web`**. Next.js is detected automatically.
+4. Import the GitHub repo as project **`risa-campusfest-2027`** and set **Root Directory = `web`**. Next.js is detected automatically.
 5. Add environment variables `DATABASE_URL` (step 2) and `GEMINI_API_KEY` (step 3). Then deploy.
 6. Open the site, go to **Data & Audit → Initialise database**, and wait about 10 s while it creates the tables and loads the original dataset.
+7. Optional: turn on **Analytics** (Web Analytics) in the Vercel project. The app already includes `@vercel/analytics`.
 
 Until step 6 is done, the app runs **read‑only** on the bundled source data, so the dashboard always works.
 
@@ -178,7 +179,7 @@ User insight (IIT‑B student, the author):
 
 - Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Recharts, lucide-react, zod
 - `postgres` (postgres.js), `@google/genai`, Vitest
-- Hosting: Supabase Postgres (free) and Vercel Hobby (free)
+- Hosting: Supabase Postgres (free) and Vercel Hobby (free), with Vercel Web Analytics (free tier)
 - Python with pandas for the independent verification of the dataset numbers and the xlsx → JSON conversion
 - Built with Claude Code as a pair programmer. All metric logic was verified against an independent pandas calculation, and the tests are in the repo.
 

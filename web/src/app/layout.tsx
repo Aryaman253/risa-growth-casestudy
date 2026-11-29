@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Shell } from "@/components/Shell";
 import { dbStatus } from "@/lib/db/repo";
@@ -19,6 +20,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Suspense>
           <Shell mode={st.initialized ? "database" : "source"}>{children}</Shell>
         </Suspense>
+        <Analytics />
       </body>
     </html>
   );
