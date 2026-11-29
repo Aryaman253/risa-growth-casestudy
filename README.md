@@ -113,7 +113,7 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
   - Tools return errors for impossible requests, e.g. "daily_marketing has anonymous counts only".
 - **Transparency:** every answer shows an expandable **evidence trace** (tool name, arguments and a result summary) and the model used.
 - **Reliability on free tiers:**
-  - Model fallback chain (`gemini-flash-latest` → `gemini-flash-lite-latest` → 2.5 variants), configurable via `GEMINI_MODELS`.
+  - Model fallback chain (`gemini-3.5-flash` → `gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`), configurable via `GEMINI_MODELS`. Staff can check which models the key can use at `/api/admin/ai-check`.
   - Optional Groq fallback.
   - Friendly messages on rate limits.
 - **Follow‑ups:** the conversation history is sent each turn, and tools are re‑queried for numbers.

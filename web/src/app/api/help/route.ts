@@ -16,7 +16,7 @@ ${FAQ.map((f, i) => `${i + 1}. Q: ${f.q}\n   A: ${f.a}`).join("\n")}`;
 
 function models() {
   const env = process.env.GEMINI_MODELS ?? process.env.GEMINI_MODEL;
-  return env ? env.split(",").map((s) => s.trim()) : ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash-lite"];
+  return env ? env.split(",").map((s) => s.trim()) : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
 }
 
 export async function POST(req: Request) {
