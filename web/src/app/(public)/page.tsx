@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Viewport } from "next";
 import { HeroVideo } from "@/components/HeroVideo";
 import { BedDouble, CalendarDays, Crown, GraduationCap, MapPin, Moon, QrCode, ShieldCheck, Ticket, Users } from "lucide-react";
 import { PRICES } from "@/lib/attendee";
 import { getSession } from "@/lib/auth";
+
+export const viewport: Viewport = { themeColor: "#020617" };
 
 const TILES = [
   { img: "/img/home-concerts.jpg", t: "Night concerts", tag: "Two nights at the Gymkhana", span: "md:col-span-2 md:row-span-2" },
@@ -19,11 +22,11 @@ export default async function Landing() {
   return (
     <>
       {/* Full-screen hero; the header floats over it until you scroll */}
-      {/* Pulled up by the full header height (56px + 1px border); fills the largest viewport so no white shows when mobile browser bars hide */}
-      <section className="relative -mt-[57px] flex min-h-screen items-end overflow-hidden bg-slate-950 text-white [min-height:100lvh] md:items-center">
+      {/* Pulled up by the full header height (56px + 1px border); fills exactly the visible viewport (dvh follows the mobile address bar) */}
+      <section className="relative -mt-[57px] flex items-end overflow-hidden bg-slate-950 text-white [min-height:var(--app-h,100dvh)] md:items-center">
         <HeroVideo />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/45" />
-        <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-4 pb-28 pt-24 md:grid-cols-[1.4fr_1fr] md:pb-16">
+        <div className="relative mx-auto grid w-full max-w-6xl gap-5 px-4 pt-20 [@media(max-height:700px)]:pt-16 [padding-bottom:calc(9.5rem+env(safe-area-inset-bottom))] md:grid-cols-[1.4fr_1fr] md:gap-8 md:pb-16 md:pt-24">
           <div>
             <div className="flex flex-wrap gap-2 text-xs font-medium">
               <span className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 backdrop-blur">
@@ -33,13 +36,13 @@ export default async function Landing() {
                 <MapPin size={13} /> IIT Bombay, Powai
               </span>
             </div>
-            <h1 className="mt-5 text-6xl font-black leading-[0.95] tracking-tight md:text-8xl">
+            <h1 className="mt-4 text-[3.25rem] font-black [@media(max-height:700px)]:text-[2.6rem] leading-[0.95] tracking-tight sm:text-6xl md:mt-5 md:text-8xl">
               CampusFest
               <br />
               <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-pink-400 bg-clip-text text-transparent">2027</span>
             </h1>
-            <p className="mt-4 max-w-md text-lg text-white/85">Two days. Two nights of concerts. Free for college students.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <p className="mt-3 max-w-md text-base text-white/85 md:mt-4 md:text-lg">Two days. Two nights of concerts. Free for college students.</p>
+            <div className="mt-5 flex flex-wrap gap-3 md:mt-7">
               {s?.role === "staff" ? (
                 <Link href="/staff" className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-indigo-700 shadow-lg">
                   Open Growth Center
@@ -55,23 +58,23 @@ export default async function Landing() {
             </div>
           </div>
           {!s && (
-            <div className="grid gap-3 self-end md:self-center">
-              <Link href="/login?role=attendee" className="group flex items-center gap-3 rounded-2xl bg-white/15 p-4 backdrop-blur transition hover:bg-white/25">
+            <div className="grid gap-2 self-end [@media(max-height:700px)]:grid-cols-2 md:gap-3 md:self-center">
+              <Link href="/login?role=attendee" className="group flex items-center gap-3 rounded-2xl bg-white/15 p-3 backdrop-blur transition hover:bg-white/25 md:p-4">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-orange-600">
                   <Ticket size={20} />
                 </span>
                 <span>
-                  <span className="block font-semibold">I&apos;m attending</span>
-                  <span className="block text-sm text-white/75">Pass, stay and add-ons</span>
+                  <span className="block font-semibold [@media(max-height:700px)]:text-sm">I&apos;m attending</span>
+                  <span className="block text-sm text-white/75 [@media(max-height:700px)]:hidden">Pass, stay and add-ons</span>
                 </span>
               </Link>
-              <Link href="/login?role=staff" className="group flex items-center gap-3 rounded-2xl bg-black/35 p-4 backdrop-blur transition hover:bg-black/45">
+              <Link href="/login?role=staff" className="group flex items-center gap-3 rounded-2xl bg-black/35 p-3 backdrop-blur transition hover:bg-black/45 md:p-4">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-500 text-white">
                   <Users size={20} />
                 </span>
                 <span>
-                  <span className="block font-semibold">I&apos;m on the fest team</span>
-                  <span className="block text-sm text-white/75">Growth Center and Cora</span>
+                  <span className="block font-semibold [@media(max-height:700px)]:text-sm">I&apos;m on the fest team</span>
+                  <span className="block text-sm text-white/75 [@media(max-height:700px)]:hidden">Growth Center and Cora</span>
                 </span>
               </Link>
             </div>

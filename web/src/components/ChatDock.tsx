@@ -22,7 +22,7 @@ export function ChatDock({ who, title, subtitle, children }: { who: "cora" | "cu
         aria-hidden={!open}
         className={clsx(
           // phones: near-full-screen bottom sheet above the island; larger screens: floating panel
-          "fixed inset-x-2 bottom-[5.5rem] top-16 z-50 flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl transition-all duration-300 ease-out md:inset-x-auto md:bottom-24 md:right-6 md:top-auto md:h-[min(640px,calc(100vh-8rem))] md:w-[430px]",
+          "fixed inset-x-2 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] top-16 z-50 flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl transition-all duration-300 ease-out md:inset-x-auto md:bottom-24 md:right-6 md:top-auto md:h-[min(640px,calc(100vh-8rem))] md:w-[430px]",
           open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none translate-y-8 opacity-0",
         )}
       >
@@ -44,7 +44,7 @@ export function ChatDock({ who, title, subtitle, children }: { who: "cora" | "cu
           setOpen(!open);
           setSeen(true);
         }}
-        className={clsx("group fixed bottom-[5.6rem] right-4 z-50 md:bottom-5 md:right-6", open && "max-md:hidden")}
+        className={clsx("group fixed bottom-[calc(5.6rem+env(safe-area-inset-bottom))] right-4 z-50 md:bottom-5 md:right-6", open && "max-md:hidden")}
         aria-label={open ? `Close ${title}` : `Open ${title}`}
         title={open ? "Close" : `Chat with ${title}`}
       >

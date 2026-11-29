@@ -12,6 +12,18 @@ export function HeroVideo() {
   const [src, setSrc] = useState<{ video: string; poster: string } | null>(null);
   const [still, setStill] = useState(false);
 
+  // Exact visible height (follows the mobile address bar); used by the hero's min-height.
+  useEffect(() => {
+    const set = () => document.documentElement.style.setProperty("--app-h", `${window.innerHeight}px`);
+    set();
+    window.addEventListener("resize", set);
+    window.visualViewport?.addEventListener("resize", set);
+    return () => {
+      window.removeEventListener("resize", set);
+      window.visualViewport?.removeEventListener("resize", set);
+    };
+  }, []);
+
   useEffect(() => {
     const phone = window.matchMedia("(max-width: 767px)").matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

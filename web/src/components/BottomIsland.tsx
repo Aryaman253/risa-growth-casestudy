@@ -36,8 +36,8 @@ export function BottomIsland({ items, tone, suffix = "" }: { items: IslandItem[]
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-3 bottom-3 z-40 rounded-[22px] border border-white/10 bg-slate-900/92 p-1.5 shadow-2xl shadow-slate-900/30 backdrop-blur-md md:hidden"
-      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+      className="fixed inset-x-3 z-40 rounded-[22px] border border-white/10 bg-slate-900/92 p-1.5 shadow-2xl shadow-slate-900/30 backdrop-blur-md md:hidden"
+      style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
     >
       <div className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {activeIdx >= 0 && (

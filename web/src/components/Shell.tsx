@@ -178,7 +178,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 p-3 pb-32 sm:p-4 md:p-6 md:pb-28">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 p-3 pb-[calc(8rem+env(safe-area-inset-bottom))] sm:p-4 md:p-6 md:pb-28">{children}</main>
       </div>
 
       {/* ---------- Mobile drawer ---------- */}

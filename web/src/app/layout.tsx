@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+
+/** viewport-fit=cover lets the page draw behind the Android gesture bar / iOS home indicator; fixed UI uses env(safe-area-inset-bottom). */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
 export const metadata: Metadata = {
   title: "CampusFest 2027 · IIT Bombay",

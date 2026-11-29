@@ -12,7 +12,7 @@ export async function PublicHeader() {
         <Link href="/" className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-orange-400 via-pink-500 to-violet-600 text-xs font-black text-white">CF</span>
           <span className="leading-tight">
-            <span className="hdr-link block whitespace-nowrap text-sm font-bold tracking-tight text-slate-900">CampusFest 2027</span>
+            <span className="hdr-link block whitespace-nowrap text-sm font-bold tracking-tight text-slate-900 max-[389px]:hidden">CampusFest 2027</span>
             <span className="hdr-sub hidden text-[11px] text-slate-500 sm:block">IIT Bombay · 10-11 Apr</span>
           </span>
         </Link>
