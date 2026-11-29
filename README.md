@@ -216,10 +216,12 @@ All other inputs are editable assumptions on the **2027 Plan** page, each with i
 | # | Bet | ICE | Budget | +Visitors (base) | Leading indicator | Scale | Stop | 1 Mar 2025 → final |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Campus network: ambassadors + contingent leaders | 9·9·6 = 486 | ₹3.8L | +6,333 | Network ₹/confirmed ÷ portfolio | ≤ 0.8× | ≥ 1.5× | Change 0.88× → Scale 0.70× |
-| 2 | Show‑rate protection: reminders, WhatsApp, QR pass | 7·7·9 = 441 | ₹1.0L | +2,162 (+5 pts show) | Portfolio confirm rate | ≥ 88% | < 80% | Change 82% → Change 77% show |
-| 3 | Verified‑arrival referral rewards | 6·8·9 = 432 | ₹1.5L | +3,333 | Referrals ₹/confirmed ÷ portfolio | ≤ 0.8× | ≥ 1.5× | Change 1.38× → Scale 0.52× |
+| 2 | Verified‑arrival referral rewards | 6·8·9 = 432 | ₹1.5L | +3,333 | Referrals ₹/confirmed ÷ portfolio | ≤ 0.8× | ≥ 1.5× | Change 1.38× → Scale 0.52× |
+| 3 | Show‑rate protection: reminders, WhatsApp, QR pass | 5·7·9 = 315 | ₹1.0L | +2,162 (+5 pts show) | Portfolio confirm rate | ≥ 88% | < 80% | Change 82% → Change 77% show |
 | 4 | Headliner line‑up reveal (gated stretch bet) | 10·4·5 = 200 | ₹4L extra artist fee (not marketing) | up to +14,578 | Registrations last 7 d vs prior 7 | ≥ +30% | < 0% | Stop −12% → (pre‑event gate) |
 | 5 | Creators reworked with commitment nudges (capped test) | 4·4·7 = 112 | ₹1.7L (₹50k pilot) | +1,214 | Creator confirm rate + cost index | ≥ 88% and ≤ 1.0× | < 80% or ≥ 1.5× | **Stop 72% · 2.11× → Stop 60% show · 2.52×** |
+
+**Why show‑rate is third, not second:** its direct gain (+2.2k) is smaller than referrals (+3.3k), so its impact scores 5; it stays in the top three because it is cheap (₹1L), has no dependencies and protects every other bet.
 
 **Not funded:** broad paid‑social prospecting (2025: ₹274/attendee, 59% show; kept only for retargeting and paid adult passes), reach‑led email blasts (opens don't prove attendance), more daytime OAT events (hard capacity cap).
 
