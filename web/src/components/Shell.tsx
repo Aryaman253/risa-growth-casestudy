@@ -4,17 +4,19 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
-import { BarChart3, ClipboardList, Database, Gauge, Home, LogOut, Map, Megaphone } from "lucide-react";
+import { BarChart3, ClipboardList, Database, Gauge, Handshake, Home, KanbanSquare, LogOut, Map, Megaphone } from "lucide-react";
 import { CoraChat } from "./Copilot";
 import { ChatDock } from "./ChatDock";
 
 const NAV = [
-  { href: "/staff", label: "Overview", icon: Gauge },
-  { href: "/staff/campaigns", label: "Campaigns", icon: Megaphone },
-  { href: "/staff/decisions", label: "Decisions", icon: BarChart3 },
-  { href: "/staff/tasks", label: "Tasks", icon: ClipboardList },
-  { href: "/staff/plan", label: "2027 Plan", icon: Map },
-  { href: "/staff/data", label: "Data & Audit", icon: Database },
+  { href: "/staff", label: "Overview", icon: Gauge, group: "Attendees" },
+  { href: "/staff/campaigns", label: "Campaigns", icon: Megaphone, group: "Attendees" },
+  { href: "/staff/decisions", label: "Decisions", icon: BarChart3, group: "Attendees" },
+  { href: "/staff/sponsors", label: "Sponsorship", icon: Handshake, group: "Sponsors" },
+  { href: "/staff/sponsors/pipeline", label: "Pipeline", icon: KanbanSquare, group: "Sponsors" },
+  { href: "/staff/tasks", label: "Tasks", icon: ClipboardList, group: "Team" },
+  { href: "/staff/plan", label: "2027 Plan", icon: Map, group: "Team" },
+  { href: "/staff/data", label: "Data & Audit", icon: Database, group: "Team" },
 ];
 
 const PRESETS = [
@@ -50,17 +52,22 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
         {/* h-14 matches the top bar so both header rows line up */}
         <Link href="/staff" className="flex h-14 shrink-0 flex-col justify-center border-b border-line px-4">
           <div className="text-sm font-bold leading-tight tracking-tight">CampusFest Growth Center</div>
-          <div className="text-[11px] leading-tight text-muted">IIT Bombay · Attendee growth</div>
+          <div className="text-[11px] leading-tight text-muted">IIT Bombay · Attendees &amp; sponsorship</div>
         </Link>
         <nav className="flex-1 space-y-0.5 p-2">
-          {NAV.map((n) => {
-            const active = n.href === "/staff" ? pathname === "/staff" : pathname.startsWith(n.href);
+          {NAV.map((n, i) => {
+            const active = n.href === "/staff" || n.href === "/staff/sponsors" ? pathname === n.href : pathname.startsWith(n.href);
+            const header = i === 0 || NAV[i - 1].group !== n.group;
             return (
-              <Link key={n.href} href={withAsOf(n.href)} className={clsx("flex items-center gap-2 rounded-lg px-3 py-2 text-sm", active ? "bg-indigo-50 font-medium text-indigo-700" : "text-slate-600 hover:bg-slate-50")}>
+              <div key={n.href}>
+              {header && <div className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{n.group}</div>}
+              <Link href={withAsOf(n.href)} className={clsx("flex items-center gap-2 rounded-lg px-3 py-2 text-sm", active ? "bg-indigo-50 font-medium text-indigo-700" : "text-slate-600 hover:bg-slate-50")}>
                 <n.icon size={16} /> {n.label}
               </Link>
+              </div>
             );
           })}
+          <div className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Site</div>
           <Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">
             <Home size={16} /> Public site
           </Link>

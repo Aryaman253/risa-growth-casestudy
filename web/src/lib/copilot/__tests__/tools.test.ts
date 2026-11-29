@@ -73,3 +73,23 @@ describe("Cora knows Cupa; Cupa guardrail", async () => {
     expect(FAQ.some((f) => /vvip/i.test(f.a + f.q))).toBe(false);
   });
 });
+
+describe("Cora sponsor tools", async () => {
+  const raw = await loadSourceRaw();
+  const { loadSponsorSourceRaw } = await import("../../sponsor/source");
+  const sponsor = await loadSponsorSourceRaw();
+  const ctx = (): ToolContext => ({ raw, sponsor, defaultAsOf: "2025-04-20", tasks: [], plan: null, today: "2026-11-29", proposals: [] });
+  it("overview and campaigns are grounded", async () => {
+    const o = (await runTool("get_sponsor_overview", {}, ctx())).result as { totals: { confirmed: number; confirmed_cash: number } };
+    expect(o.totals).toMatchObject({ confirmed: 24, confirmed_cash: 2000000 });
+    const c = (await runTool("get_sponsor_campaigns", { campaign: "linkedin" }, ctx())).result as { campaigns: { verdict: string; confirmed: number }[] };
+    expect(c.campaigns[0]).toMatchObject({ verdict: "stop", confirmed: 0 });
+    const open = (await runTool("list_opportunities", { stage: "open" }, ctx())).result as { total_value_inr: number };
+    expect(open.total_value_inr).toBe(1440000);
+  });
+  it("opportunity updates are drafts", async () => {
+    const c = ctx();
+    await runTool("propose_opportunity_update", { opportunity_id: "O054", stage: "partner_confirmed", confirmed_value_inr: 135000, reason: "signed" }, c);
+    expect(c.proposals[0]).toMatchObject({ kind: "update_opportunity", payload: { opportunity_id: "O054", stage: "partner_confirmed" } });
+  });
+});

@@ -8,7 +8,7 @@ import { api } from "@/lib/client-api";
 
 export interface Proposal {
   id: string;
-  kind: "create_task" | "update_campaign";
+  kind: "create_task" | "update_campaign" | "update_opportunity";
   summary: string;
   payload: Record<string, unknown>;
 }
@@ -32,6 +32,7 @@ const SUGGESTIONS = [
   "Where is the biggest bottleneck in the funnel right now?",
   "If we move Paid Social's remaining budget to Student Referrals, what happens?",
   "What share of attendees came from colleges in Navi Mumbai?",
+  "Which sponsor channels actually produced confirmed money?",
   "What do visitors ask Cupa that it can't answer?",
 ];
 
@@ -70,8 +71,9 @@ function ProposalCard({ p, onDone }: { p: Proposal; onDone: (msg: string) => voi
     try {
       if (p.kind === "create_task") await api("/api/tasks", "POST", { ...p.payload, source: "copilot" });
       else if (p.kind === "update_campaign") await api(`/api/campaigns/${p.payload.campaign_id}`, "PATCH", p.payload);
+      else if (p.kind === "update_opportunity") await api(`/api/sponsors/opportunities/${p.payload.opportunity_id}/stage`, "POST", p.payload);
       setState("done");
-      onDone(p.kind === "create_task" ? "Task created" : "Campaign updated");
+      onDone(p.kind === "create_task" ? "Task created" : "Updated");
       router.refresh();
     } catch (e) {
       setErr((e as Error).message);
@@ -81,7 +83,7 @@ function ProposalCard({ p, onDone }: { p: Proposal; onDone: (msg: string) => voi
   if (state === "dismissed") return null;
   return (
     <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-2.5 text-xs">
-      <div className="mb-1 font-semibold text-indigo-900">{p.kind === "create_task" ? "Proposed task" : "Proposed campaign change"} — needs your confirmation</div>
+      <div className="mb-1 font-semibold text-indigo-900">{p.kind === "create_task" ? "Proposed task" : p.kind === "update_opportunity" ? "Proposed deal update" : "Proposed campaign change"} — needs your confirmation</div>
       <div className="text-indigo-950">{p.summary}</div>
       {err && <div className="mt-1 text-rose-700">{err}</div>}
       <div className="mt-2 flex gap-2">

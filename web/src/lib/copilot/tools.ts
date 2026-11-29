@@ -6,16 +6,18 @@ import type { RawData } from "../engine/types";
 import { BASE, STRETCH, runPlan, type Scenario } from "../plan";
 import { calculate } from "./calc";
 import { CUPA_PROFILE, FAQ } from "../help-faq";
+import { buildSponsorSnapshot, CASH_ASSUMPTION, diagnoseSponsor, SPONSOR_DEFINITIONS, STAGE_WIN_PROB, type SponsorRaw } from "../sponsor/engine";
 
 export interface Proposal {
   id: string;
-  kind: "create_task" | "update_campaign";
+  kind: "create_task" | "update_campaign" | "update_opportunity";
   summary: string;
   payload: Record<string, unknown>;
 }
 
 export interface ToolContext {
   raw: RawData;
+  sponsor?: SponsorRaw;
   defaultAsOf: string;
   tasks: Record<string, unknown>[];
   plan: { base: Scenario; stretch: Scenario } | null;
@@ -134,6 +136,48 @@ export const TOOL_DECLARATIONS = [
     description:
       "Everything about Cupa, the public visitor help bot: its purpose and limits, the full public FAQ it answers from (passes, verification, entry, events, accommodation, pricing), and the visitor questions it could NOT answer that were escalated to the team as tasks. Use for any question a visitor might ask Cupa, or about visitor concerns.",
     parametersJsonSchema: { type: "object", properties: { search: { type: "string", description: "Optional keyword to filter the FAQ" } } },
+  },
+  {
+    name: "get_sponsor_overview",
+    description:
+      "Sponsorship status at the end of an IST day: brand funnel (targeted → contacted → responded → positive → meeting → qualified → confirmed), qualification statuses, opportunity stages with values, confirmed value split cash vs in-kind, open and weighted pipeline, win rate, cash recorded vs expected (assumption), targets and progress, owner workload, activations.",
+    parametersJsonSchema: { type: "object", properties: { as_of: { type: "string", description: "YYYY-MM-DD" } } },
+  },
+  {
+    name: "get_sponsor_campaigns",
+    description: "Per sponsor-acquisition campaign (email, LinkedIn, warm intros, inbound form, creator referrals, revival): brands touched, root touches, reply rate, positive brands, meetings, qualified brands, opportunities, confirmed deals and value (cash/in-kind), open pipeline, win rate, verdict with evidence and suggested action.",
+    parametersJsonSchema: { type: "object", properties: { as_of: { type: "string" }, campaign: { type: "string", description: "Sponsor campaign id (SC01…) or name; optional" } } },
+  },
+  {
+    name: "list_opportunities",
+    description: "Sponsorship opportunities with as-of stage, proposed/confirmed value, support type, originating campaign, owner, days in stage, cash recorded and activation. Filter by stage, campaign, owner_id or brand.",
+    parametersJsonSchema: {
+      type: "object",
+      properties: {
+        as_of: { type: "string" },
+        stage: { type: "string", enum: ["prospecting", "contacted", "proposal_sent", "negotiating", "partner_confirmed", "lost", "withdrawn", "open"] },
+        campaign: { type: "string" },
+        owner_id: { type: "string" },
+        brand: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "propose_opportunity_update",
+    description: "Draft a new stage/value/owner version for a sponsorship opportunity. NOT applied until the user confirms in the UI.",
+    parametersJsonSchema: {
+      type: "object",
+      properties: {
+        opportunity_id: { type: "string" },
+        stage: { type: "string", enum: ["prospecting", "contacted", "proposal_sent", "negotiating", "partner_confirmed", "lost", "withdrawn"] },
+        proposed_value_inr: { type: "number" },
+        confirmed_value_inr: { type: "number" },
+        owner_id: { type: "string" },
+        effective_at: { type: "string", description: "ISO datetime with +05:30; defaults to 18:00 IST on the as-of date" },
+        reason: { type: "string" },
+      },
+      required: ["opportunity_id", "stage", "reason"],
+    },
   },
   {
     name: "get_definitions",
@@ -496,11 +540,66 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
         result: { cupa: CUPA_PROFILE, faq: faq.length ? faq : FAQ, faq_filtered_by: q || null, escalated_visitor_questions: escalations, note: "FAQ policies are CampusFest 2027 planning assumptions. Internal entry arrangements (VVIP) are staff-only and must never be shared with visitors." },
       };
     }
+    case "get_sponsor_overview": {
+      if (!ctx.sponsor) throw new Error("Sponsor data not loaded");
+      const asOf = validDate(args.as_of, ctx.defaultAsOf);
+      const sp = buildSponsorSnapshot(ctx.sponsor, asOf);
+      return {
+        summary: `sponsors as of ${asOf}: ${sp.totals.confirmed} confirmed, ₹${sp.totals.confirmed_value} value`,
+        result: {
+          as_of: asOf, phase: sp.phase, days_to_event: sp.daysToEvent,
+          active_target: sp.target ? { ...sp.target, effective_at: istDate(sp.target.effective_at) } : null,
+          progress: { qualified_vs_goal: r3(sp.progress.qualified_vs_goal), confirmed_vs_goal: r3(sp.progress.confirmed_vs_goal) },
+          brand_funnel: sp.funnel, qualification_status: sp.qualification, opportunity_stages: sp.stages, totals: sp.totals,
+          projection: sp.projection, stage_win_probabilities_assumed: STAGE_WIN_PROB, cash_assumption: CASH_ASSUMPTION,
+          owners: sp.owners, activations: sp.activations.map((a) => ({ brand: a.brand_name, attendee_campaign: a.attendee_campaign_name, linked: istDate(a.linked_at), note: a.note })),
+          duplicates_removed: sp.duplicatesRemoved,
+        },
+      };
+    }
+    case "get_sponsor_campaigns": {
+      if (!ctx.sponsor) throw new Error("Sponsor data not loaded");
+      const asOf = validDate(args.as_of, ctx.defaultAsOf);
+      const sp = buildSponsorSnapshot(ctx.sponsor, asOf);
+      const v = new Map(diagnoseSponsor(sp).map((d) => [d.id, d]));
+      const q = args.campaign ? String(args.campaign).toLowerCase() : null;
+      const rows = sp.campaigns
+        .filter((c) => !q || c.id.toLowerCase() === q || c.name.toLowerCase().includes(q))
+        .map((c) => ({ ...c, reply_rate: r3(c.reply_rate), meeting_rate: r3(c.meeting_rate), win_rate: r3(c.win_rate), value_per_attempt: r0(c.value_per_attempt), value_per_brand: r0(c.value_per_brand), verdict: v.get(c.id)?.verdict, index_vs_portfolio: r2(v.get(c.id)?.index), evidence: v.get(c.id)?.evidence, suggested_action: v.get(c.id)?.suggested_action }));
+      if (q && !rows.length) throw new Error(`No sponsor campaign matches "${args.campaign}". Known: ${sp.campaigns.map((c) => `${c.id} ${c.name}`).join(", ")}`);
+      return { summary: `${rows.length} sponsor campaign(s) as of ${asOf}`, result: { as_of: asOf, campaigns: rows, note: "Brands touched, attempts, qualified brands and partnerships are different populations." } };
+    }
+    case "list_opportunities": {
+      if (!ctx.sponsor) throw new Error("Sponsor data not loaded");
+      const asOf = validDate(args.as_of, ctx.defaultAsOf);
+      const sp = buildSponsorSnapshot(ctx.sponsor, asOf);
+      let o = sp.opportunities;
+      const OPEN = ["prospecting", "contacted", "proposal_sent", "negotiating"];
+      if (args.stage === "open") o = o.filter((x) => OPEN.includes(x.stage));
+      else if (args.stage) o = o.filter((x) => x.stage === args.stage);
+      if (args.campaign) o = o.filter((x) => (x.campaign ?? "").toLowerCase().includes(String(args.campaign).toLowerCase()));
+      if (args.owner_id) o = o.filter((x) => x.owner_id === args.owner_id);
+      if (args.brand) o = o.filter((x) => x.brand_name.toLowerCase().includes(String(args.brand).toLowerCase()));
+      const total = o.reduce((a, x) => a + (x.stage === "partner_confirmed" ? x.confirmed_value : x.proposed_value), 0);
+      return { summary: `${o.length} opportunities, ₹${total}`, result: { as_of: asOf, count: o.length, total_value_inr: total, opportunities: o.slice(0, 60) } };
+    }
+    case "propose_opportunity_update": {
+      if (!ctx.sponsor) throw new Error("Sponsor data not loaded");
+      const opp = ctx.sponsor.opportunities.find((x) => x.opportunity_id === String(args.opportunity_id) || x.brand_name.toLowerCase() === String(args.opportunity_id).toLowerCase());
+      if (!opp) throw new Error(`Unknown opportunity ${args.opportunity_id}`);
+      const eff = args.effective_at && String(args.effective_at).length >= 16 ? String(args.effective_at) : `${ctx.defaultAsOf}T18:00:00+05:30`;
+      const payload: Record<string, unknown> = { opportunity_id: opp.opportunity_id, stage: args.stage, effective_at: eff };
+      for (const k of ["proposed_value_inr", "confirmed_value_inr", "owner_id"]) if (args[k] !== undefined) payload[k] = args[k];
+      const p: Proposal = { id: `p${ctx.proposals.length + 1}-${Date.now().toString(36)}`, kind: "update_opportunity", summary: `${opp.brand_name} (${opp.opportunity_id}) → ${args.stage}${args.confirmed_value_inr ? ` at ₹${args.confirmed_value_inr}` : ""}, effective ${eff.slice(0, 16)} — ${args.reason}`, payload };
+      ctx.proposals.push(p);
+      return { summary: `drafted opportunity update for ${opp.brand_name} (awaiting confirmation)`, result: { status: "draft_shown_to_user_for_confirmation", proposal_id: p.id } };
+    }
     case "get_definitions":
       return {
         summary: "definitions & data limits",
         result: {
           metric_definitions: METRIC_DEFINITIONS,
+          sponsor_definitions: SPONSOR_DEFINITIONS,
           thresholds: THRESHOLDS,
           campaigns: raw.campaigns.map((c) => ({ id: c.campaign_id, name: c.campaign_name, channel: c.channel, owner: c.owner_name, owner_id: c.owner_id, status: c.status })),
           team: raw.team,
@@ -513,7 +612,9 @@ export async function runTool(name: string, args: Args, ctx: ToolContext): Promi
           },
           cannot_answer: [
             "Attendee college, city, age, gender, course or year — not in the data.",
-            "Ticket/pass revenue, pass types, accommodation, sponsorship cash — not in the attendee dataset (2027 plan values are assumptions).",
+            "Ticket/pass revenue, pass types and accommodation in 2025 — not in the data (2027 plan values are assumptions).",
+            "Sponsorship cash actually received — the sponsor source has no bank data; only payments recorded in the Growth Center count as cash collected.",
+            "Why a brand declined or went dormant beyond the recorded reason text.",
             "Causal/incremental impact of a campaign — attribution is a recorded source only.",
             "Unique reach across days/campaigns — platform reach is daily and anonymous.",
             "Why someone did not attend — no survey/reason field.",

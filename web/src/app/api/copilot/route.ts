@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getRaw, getSavedPlan, listTasks } from "@/lib/db/repo";
+import { ensureSponsorData, getRaw, getSavedPlan, getSponsorRaw, listTasks } from "@/lib/db/repo";
 import { runCopilot } from "@/lib/copilot/run";
 import { handle, staffActor } from "@/lib/route";
 import { parseAsOf } from "@/lib/context";
@@ -16,9 +16,11 @@ export async function POST(req: Request) {
     await staffActor();
     const b = S.parse(await req.json());
     const { raw } = await getRaw();
+    await ensureSponsorData().catch(() => {});
+    const { raw: sponsor } = await getSponsorRaw();
     const tasks = (await listTasks()).map((t) => ({ ...t, created_at: undefined, updated_at: undefined }));
     const plan = await getSavedPlan();
     const today = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-    return runCopilot(b.messages, { raw, defaultAsOf: parseAsOf(b.asOf), tasks, plan, today, proposals: [] });
+    return runCopilot(b.messages, { raw, sponsor, defaultAsOf: parseAsOf(b.asOf), tasks, plan, today, proposals: [] });
   });
 }

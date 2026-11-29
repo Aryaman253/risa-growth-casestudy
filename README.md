@@ -49,7 +49,7 @@ npx vitest run               # engine + copilot tool tests (DB integration test 
 |---|---|---|
 | Landing page, events, FAQ (**Cupa** mascot bottom‑right) | `/`, `/events`, `/help` | Everyone |
 | Attendee portal: QR passes, night‑concert / VIP add‑ons, accommodation, profile | `/me` | Attendee login or sign‑up at `/signup` |
-| **Growth Center** (dashboard, campaigns, decisions, tasks, 2027 plan, data & audit; **Cora** mascot bottom‑right) | `/staff` | Staff login |
+| **Growth Center**: attendee dashboard, campaigns, decisions; **sponsorship** overview and pipeline; tasks, 2027 plan, data & audit; **Cora** mascot bottom‑right | `/staff` | Staff login |
 
 **Demo accounts** (also shown on the login page):
 - **Staff:** `aryaman@campusfest.team` / `campusfest2027`. Every team member (`meera@`, `arjun@`, `nisha@`, `dev@`, `riya@`, `kabir@campusfest.team`) uses the same password.
@@ -73,6 +73,30 @@ Passwords are stored as scrypt hashes, and sessions use a signed, httpOnly cooki
 The **as‑of date picker** (top bar) recomputes everything at the end of any IST day. Earlier dates never see later outcomes: before the event, show rate and attendance are hidden and replaced by a labelled projection.
 
 ---
+
+## 3b. Sponsorship module (Challenge B data, inside the same Growth Center)
+
+The sponsor dataset is also loaded untouched (`web/data/sponsor_2025.json`, converted by `scripts/convert_sponsor.py`) and resets together with the attendee data.
+
+- **Sponsorship overview (`/staff/sponsors`)** shows:
+  - qualified brands and confirmed partnerships against the versioned targets
+  - confirmed value split into **cash and in‑kind**
+  - **cash collected**, from payments recorded in the app (the source has no bank data), next to an *expected cash by fest* assumption
+  - open and weighted pipeline (assumed stage win rates), and the win rate
+  - the brand funnel and per‑campaign verdicts with evidence
+  - owner workload, weekly activity, and sponsor → attendee‑campaign activations
+- **Pipeline (`/staff/sponsors/pipeline`)** is a kanban board of every opportunity at its as‑of stage, flagging deals stalled for more than 21 days.
+  - **Update stage** appends a new full‑state history version.
+  - **Record payment** feeds cash collected.
+  - Both are audited and recompute every metric.
+- **Cora** has `get_sponsor_overview`, `get_sponsor_campaigns`, `list_opportunities` and `propose_opportunity_update` (applied only after you confirm).
+
+Verified against pandas (20 Apr 2025):
+- **Duplicates removed:** 3 interactions, 1 qualification row and 2 history rows
+- **Brands:** 180 contacted; 60 qualified against a goal of 55
+- **Partnerships:** 24 confirmed against a goal of 28
+- **Value:** ₹22.4L confirmed (₹20.0L cash, ₹2.4L in‑kind) and ₹14.4L open pipeline
+- **Channels:** cold email, LinkedIn and revival touched 148 brands with 0 confirmed deals; warm intros, creator referrals and the inbound form produced all the value
 
 ## 4. How the data traps are handled (all unit‑tested)
 

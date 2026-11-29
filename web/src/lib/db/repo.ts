@@ -4,6 +4,8 @@ import { DEFAULT_TEAM, normalize, type RawTables } from "../engine/normalize";
 import { loadSourcePack } from "../engine/source";
 import type { RawData } from "../engine/types";
 import type { Scenario } from "../plan";
+import { normalizeSponsor, type SponsorRaw, type SponsorTables } from "../sponsor/engine";
+import { loadSponsorPack } from "../sponsor/source";
 
 type Row = Record<string, unknown>;
 
@@ -96,6 +98,7 @@ export async function seedFromSource(actor: string, resetTasks = false) {
   const pack = await loadSourcePack();
   const t = pack.tables as unknown as Record<string, Row[]>;
   await sql.unsafe(`truncate ${DATA_TABLES.join(", ")} restart identity`);
+  spEnsured = false;
   if (resetTasks) await sql.unsafe("truncate tasks restart identity");
   const strip = (rows: Row[], drop: string[] = []) => rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !drop.includes(k))));
   await insertBatched("event", strip(t.event));
@@ -108,10 +111,20 @@ export async function seedFromSource(actor: string, resetTasks = false) {
   await insertBatched("registrations", t.registrations);
   await insertBatched("registration_history", t.registration_history);
   await insertBatched("checkins", t.checkins);
+  const sp = (await loadSponsorPack()).tables as unknown as Record<string, Row[]>;
+  await insertBatched("sp_targets", sp.targets);
+  await insertBatched("sp_brands", sp.brands);
+  await insertBatched("sp_contacts", sp.contacts);
+  await insertBatched("sp_campaigns", sp.campaigns);
+  await insertBatched("sp_interactions", sp.interactions);
+  await insertBatched("sp_qualification", sp.qualification);
+  await insertBatched("sp_opportunities", sp.opportunities);
+  await insertBatched("sp_opp_history", sp.opportunity_history);
+  await insertBatched("sp_activations", sp.activations);
   const taskCount = await sql`select count(*)::int as n from tasks`;
   if (taskCount[0].n === 0) for (const st of STARTER_TASKS) await sql`insert into tasks ${sql({ ...st, source: "seed" } as never)}`;
   await setMeta("seeded_at", new Date().toISOString());
-  await audit(actor, "reset_to_source", "dataset", null, { source_file: pack.source_file, resetTasks });
+  await audit(actor, "reset_to_source", "dataset", null, { source_files: [pack.source_file, "Sponsor Dataset.xlsx"], resetTasks });
   await bumpVersion();
 }
 
@@ -343,4 +356,142 @@ export async function getSavedPlan(): Promise<{ base: Scenario; stretch: Scenari
 export async function savePlan(plan: { base: Scenario; stretch: Scenario }, actor: string) {
   await setMeta("plan_2027", plan);
   await audit(actor, "update", "plan_2027", null, { base: plan.base.name, stretch: plan.stretch.name });
+}
+
+
+// ---------- Sponsorship ----------
+let spCache: { version: string; raw: SponsorRaw } | null = null;
+let spSource: SponsorRaw | null = null;
+let spInflight: Promise<SponsorRaw> | null = null;
+
+async function sponsorFromSource() {
+  if (!spSource) spSource = normalizeSponsor((await loadSponsorPack()).tables);
+  return spSource;
+}
+
+async function loadSponsorFromDb(sql: ReturnType<typeof db>): Promise<SponsorRaw> {
+  const q = <T,>(label: string, p: Promise<T>) => withTimeout(p, 25000, label);
+  const exists = await q("sp check", sql`select to_regclass('public.sp_brands') as t, (select count(*)::int from information_schema.tables where table_name = 'sp_brands') as n`);
+  if (!exists[0].t) return sponsorFromSource();
+  const nBrands = await q("sp count", sql`select count(*)::int as n from sp_brands`);
+  if (!nBrands[0].n) return sponsorFromSource();
+  const event = await q("event", sql`select * from event`);
+  const t: SponsorTables = {
+    event: [...event],
+    targets: [...(await q("sp_targets", sql`select * from sp_targets order by effective_at, row_id`))],
+    brands: [...(await q("sp_brands", sql`select * from sp_brands`))],
+    contacts: [...(await q("sp_contacts", sql`select contact_id from sp_contacts`))],
+    campaigns: [...(await q("sp_campaigns", sql`select * from sp_campaigns order by sponsor_campaign_id`))],
+    interactions: [...(await q("sp_interactions", sql`select interaction_id, attempt_id, origin_interaction_id, brand_id, contact_id, sponsor_campaign_id, event_type, outcome, occurred_at from sp_interactions order by row_id`))],
+    qualification: [...(await q("sp_qualification", sql`select history_id, brand_id, qualification_status, reason, sponsor_campaign_id, effective_at from sp_qualification order by row_id`))],
+    opportunities: [...(await q("sp_opportunities", sql`select * from sp_opportunities`))],
+    opportunity_history: [...(await q("sp_opp_history", sql`select * from sp_opp_history order by row_id`))],
+    activations: [...(await q("sp_activations", sql`select * from sp_activations`))],
+    payments: [...(await q("sp_payments", sql`select id, opportunity_id, amount_inr, received_on::text as received_on, method, note from sp_payments order by id`))],
+  };
+  return normalizeSponsor(t);
+}
+
+export async function getSponsorRaw(): Promise<{ raw: SponsorRaw; mode: "database" | "source-readonly"; error?: string }> {
+  if (!hasDb()) return { raw: await sponsorFromSource(), mode: "source-readonly" };
+  try {
+    const st = await dbStatus();
+    if (!st.initialized) return { raw: await sponsorFromSource(), mode: "source-readonly" };
+    const sql = db();
+    const v = String((await withTimeout(getMeta("data_version"), 15000, "data_version")) ?? "0");
+    if (spCache && spCache.version === v) return { raw: spCache.raw, mode: "database" };
+    if (!spInflight) spInflight = loadSponsorFromDb(sql).finally(() => (spInflight = null));
+    const raw = await spInflight;
+    spCache = { version: v, raw };
+    return { raw, mode: "database" };
+  } catch (e) {
+    return { raw: await sponsorFromSource(), mode: "source-readonly", error: (e as Error).message };
+  }
+}
+
+let spEnsured = false;
+async function ensureSponsorSeeded() {
+  if (spEnsured) return;
+  const sql = requireDb();
+  await ensureSchema();
+  const n = await sql`select count(*)::int as n from sp_brands`;
+  if (n[0].n) {
+    spEnsured = true;
+    return;
+  }
+  const sp = (await loadSponsorPack()).tables as unknown as Record<string, Row[]>;
+  for (const [table, key] of [["sp_targets", "targets"], ["sp_brands", "brands"], ["sp_contacts", "contacts"], ["sp_campaigns", "campaigns"], ["sp_interactions", "interactions"], ["sp_qualification", "qualification"], ["sp_opportunities", "opportunities"], ["sp_opp_history", "opportunity_history"], ["sp_activations", "activations"]] as const)
+    await insertBatched(table, sp[key]);
+  spEnsured = true;
+  await bumpVersion();
+}
+
+/** Lazily add sponsorship tables to a database initialised before the sponsorship module existed. */
+export async function ensureSponsorData() {
+  if (!hasDb() || !(await dbStatus()).initialized) return;
+  await ensureSponsorSeeded();
+}
+
+export async function addOpportunityVersion(oppId: string, patch: { stage: string; proposed_value_inr?: number | null; confirmed_value_inr?: number | null; effective_at: string; owner_id?: string | null }, actor: string) {
+  const sql = requireDb();
+  await ensureSponsorSeeded();
+  const cur = await sql`select h.*, o.opportunity_name as oname from sp_opp_history h join sp_opportunities o using (opportunity_id) where h.opportunity_id = ${oppId} and h.effective_at <= ${new Date(patch.effective_at)} order by h.effective_at desc, h.row_id desc limit 1`;
+  const o = await sql`select * from sp_opportunities where opportunity_id = ${oppId}`;
+  if (!o.length) throw new Error(`Unknown opportunity ${oppId}`);
+  const prev = cur[0] ?? {};
+  let ownerName = prev.owner_name ?? null;
+  const ownerId = patch.owner_id ?? prev.owner_id ?? null;
+  if (patch.owner_id) ownerName = (await sql`select owner_name from team where owner_id = ${patch.owner_id}`)[0]?.owner_name ?? null;
+  const proposed = patch.proposed_value_inr ?? prev.proposed_value_inr ?? 0;
+  const confirmedVal = patch.stage === "partner_confirmed" ? patch.confirmed_value_inr ?? prev.confirmed_value_inr ?? proposed : 0;
+  const row = {
+    history_id: `GC-OH-${Date.now().toString(36)}`, opportunity_id: oppId, opportunity_name: o[0].opportunity_name, brand_name: o[0].brand_name, brand_id: o[0].brand_id,
+    stage: patch.stage, proposed_value_inr: proposed, confirmed_value_inr: confirmedVal, owner_id: ownerId, owner_name: ownerName, effective_at: new Date(patch.effective_at),
+  };
+  await sql`insert into sp_opp_history ${sql(row as never)}`;
+  await audit(actor, "create", "sp_opp_history", row.history_id, { ...row, effective_at: patch.effective_at });
+  await bumpVersion();
+}
+
+export async function recordPayment(p: { opportunity_id: string; amount_inr: number; received_on: string; method?: string; note?: string }, actor: string) {
+  const sql = requireDb();
+  await ensureSponsorSeeded();
+  const o = await sql`select support_type from sp_opportunities where opportunity_id = ${p.opportunity_id}`;
+  if (!o.length) throw new Error(`Unknown opportunity ${p.opportunity_id}`);
+  if (o[0].support_type === "in_kind") throw new Error("This is an in-kind partnership — there is no cash to record");
+  const r = await sql`insert into sp_payments ${sql({ ...p, method: p.method ?? null, note: p.note ?? null, recorded_by: actor } as never)} returning id`;
+  await audit(actor, "create", "sp_payment", String(r[0].id), p);
+  await bumpVersion();
+}
+
+export async function deletePayment(id: number, actor: string) {
+  const sql = requireDb();
+  await sql`delete from sp_payments where id = ${id}`;
+  await audit(actor, "delete", "sp_payment", String(id), {});
+  await bumpVersion();
+}
+
+export async function addSponsorTarget(t: { effective_at: string; qualified_brands_goal?: number | null; confirmed_partnerships_goal?: number | null; target_version?: string }, actor: string) {
+  const sql = requireDb();
+  await ensureSponsorSeeded();
+  const row = { effective_at: new Date(t.effective_at), qualified_brands_goal: t.qualified_brands_goal ?? null, confirmed_partnerships_goal: t.confirmed_partnerships_goal ?? null, target_version: t.target_version ?? "Growth Center revision" };
+  await sql`insert into sp_targets ${sql(row as never)}`;
+  await audit(actor, "create", "sp_targets", null, t);
+  await bumpVersion();
+}
+
+export async function updateSponsorCampaign(id: string, patch: { status?: string; notes?: string | null; owner_id?: string | null }, actor: string) {
+  const sql = requireDb();
+  await ensureSponsorSeeded();
+  const p: Row = {};
+  if (patch.status) p.status = patch.status;
+  if (patch.notes !== undefined) p.notes = patch.notes;
+  if (patch.owner_id) {
+    p.owner_id = patch.owner_id;
+    p.owner_name = (await sql`select owner_name from team where owner_id = ${patch.owner_id}`)[0]?.owner_name ?? null;
+  }
+  if (!Object.keys(p).length) return;
+  await sql`update sp_campaigns set ${sql(p as never)} where sponsor_campaign_id = ${id}`;
+  await audit(actor, "update", "sp_campaign", id, p);
+  await bumpVersion();
 }

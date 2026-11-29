@@ -73,3 +73,22 @@ export function CampaignDailyChart({ data }: { data: { date: string; spend: numb
     </ResponsiveContainer>
   );
 }
+
+export function SponsorWeeklyChart({ data }: { data: { week: string; attempts: number; replies: number; meetings: number; confirmed: number; confirmed_value: number }[] }) {
+  return (
+    <ResponsiveContainer width="100%" height={240}>
+      <ComposedChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#eef0f3" />
+        <XAxis dataKey="week" tickFormatter={fmtDay} tick={{ fontSize: 11 }} />
+        <YAxis yAxisId="l" tick={{ fontSize: 11 }} width={36} />
+        <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} width={56} tickFormatter={(v) => `₹${Math.round(Number(v) / 1000)}k`} />
+        <Tooltip labelFormatter={(l) => `Week of ${fmtDay(String(l))}`} formatter={(v, n) => (String(n).includes("₹") ? `₹${nf(Number(v))}` : nf(Number(v)))} />
+        <Legend wrapperStyle={{ fontSize: 12 }} />
+        <Bar yAxisId="l" dataKey="attempts" name="Outreach / inbound touches" fill="#c7d2fe" />
+        <Bar yAxisId="l" dataKey="meetings" name="Meetings held" fill="#a7f3d0" />
+        <Line yAxisId="l" type="monotone" dataKey="replies" name="Replies" stroke="#4f46e5" strokeWidth={2} dot={false} />
+        <Line yAxisId="r" type="stepAfter" dataKey="confirmed_value" name="Confirmed value (₹)" stroke="#e11d48" strokeWidth={2} dot />
+      </ComposedChart>
+    </ResponsiveContainer>
+  );
+}

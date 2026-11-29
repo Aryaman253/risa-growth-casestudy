@@ -121,12 +121,59 @@ create table if not exists audit_log (
   detail jsonb
 );
 
+-- ---------- Sponsorship (Sponsor Dataset.xlsx, mirrored 1:1; duplicates kept as supplied) ----------
+create table if not exists sp_targets (
+  row_id bigserial primary key,
+  effective_at timestamptz not null,
+  qualified_brands_goal integer,
+  confirmed_partnerships_goal integer,
+  target_version text
+);
+create table if not exists sp_brands (
+  brand_id text primary key, brand_name text, industry text, owner_name text, owner_id text, created_at timestamptz
+);
+create table if not exists sp_contacts (
+  contact_id text primary key, contact_name text, job_title text, brand_name text, brand_id text, created_at timestamptz
+);
+create table if not exists sp_campaigns (
+  sponsor_campaign_id text primary key, campaign_name text, channel text, objective text, audience text,
+  owner_name text, owner_id text, planned_start_at timestamptz, planned_end_at timestamptz, created_at timestamptz,
+  status text not null default 'active', notes text
+);
+create table if not exists sp_interactions (
+  row_id bigserial primary key, interaction_id text not null, attempt_id text, origin_interaction_id text,
+  brand_name text, contact_name text, campaign_name text, channel text, event_type text, outcome text, summary text,
+  occurred_at timestamptz, brand_id text, contact_id text, sponsor_campaign_id text, owner_id text
+);
+create table if not exists sp_qualification (
+  row_id bigserial primary key, history_id text not null, brand_name text, qualification_status text, reason text,
+  source_campaign_name text, effective_at timestamptz, brand_id text, sponsor_campaign_id text
+);
+create table if not exists sp_opportunities (
+  opportunity_id text primary key, opportunity_name text, brand_name text, primary_contact_name text,
+  originating_campaign_name text, support_type text, created_at timestamptz, brand_id text, primary_contact_id text, sponsor_campaign_id text
+);
+create table if not exists sp_opp_history (
+  row_id bigserial primary key, history_id text not null, opportunity_name text, brand_name text, stage text,
+  proposed_value_inr integer, confirmed_value_inr integer, owner_name text, effective_at timestamptz,
+  opportunity_id text, brand_id text, owner_id text
+);
+create table if not exists sp_activations (
+  activation_id text primary key, brand_name text, opportunity_name text, attendee_campaign_name text, activation_note text,
+  linked_at timestamptz, brand_id text, opportunity_id text, attendee_campaign_id text
+);
+-- Added by the Growth Center (not in the source pack): cash actually received against confirmed deals.
+create table if not exists sp_payments (
+  id bigserial primary key, opportunity_id text not null, amount_inr integer not null, received_on date not null,
+  method text, note text, recorded_by text, created_at timestamptz not null default now()
+);
+
 -- Supabase exposes the public schema through its auto-generated REST API. The app connects directly with the
 -- database URL (table owner, bypasses RLS), so enabling RLS with no policies blocks that public API entirely.
 do $$
 declare t text;
 begin
-  foreach t in array array['app_meta','event','targets','team','campaigns','daily_marketing','people','interactions','registrations','registration_history','checkins','tasks','audit_log']
+  foreach t in array array['app_meta','event','targets','team','campaigns','daily_marketing','people','interactions','registrations','registration_history','checkins','tasks','audit_log','sp_targets','sp_brands','sp_contacts','sp_campaigns','sp_interactions','sp_qualification','sp_opportunities','sp_opp_history','sp_activations','sp_payments']
   loop
     execute format('alter table %I enable row level security', t);
   end loop;
@@ -144,4 +191,14 @@ export const DATA_TABLES = [
   "registrations",
   "registration_history",
   "checkins",
+  "sp_targets",
+  "sp_brands",
+  "sp_contacts",
+  "sp_campaigns",
+  "sp_interactions",
+  "sp_qualification",
+  "sp_opportunities",
+  "sp_opp_history",
+  "sp_activations",
+  "sp_payments",
 ] as const;
