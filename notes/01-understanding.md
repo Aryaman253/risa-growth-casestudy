@@ -116,3 +116,5 @@ Track A or B · city · fest identity (which college, real or fictional, edition
 
 ## 6. Decision log (from interview)
 - **Q1/Q2 Track:** Attendee Growth (Challenge A) is the primary track and is built to the max first. Sponsorship (B) gets built afterwards as a second module. The 3 slides cover the primary track.
+- **Q3 City / host:** Mumbai, with **IIT Bombay** as host. The user is an IIT‑B student, so they bring insider knowledge (campus geography, gates, Mood Indigo norms) as a differentiator. The Dec 2025 Mood Indigo gate incident is treated as a one‑off, not as the story. Capacity and gate throughput still appear in the model as planning constraints, not as headline risk.
+- **Repo / infra:** Work on `main`. main → Vercel (Hobby) for deploys, with Supabase (free) as the DB. **Everything must be free tier.**
