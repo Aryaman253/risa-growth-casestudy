@@ -182,7 +182,7 @@ export function Copilot({ open, onClose, asOf }: { open: boolean; onClose: () =>
           {msgs.length === 0 && (
             <div className="space-y-3">
               <p className="text-muted">
-                I'm Cora, the team's growth copilot. I query the same engine as the dashboard (tool calls, not memory), show my evidence, separate facts from assumptions, and say so when the data can&apos;t answer. I can draft tasks or campaign changes for you to confirm.
+                I&apos;m Cora, the team&apos;s growth copilot. I query the same engine as the dashboard (tool calls, not memory), show my evidence, separate facts from assumptions, and say so when the data can&apos;t answer. I can draft tasks or campaign changes for you to confirm.
               </p>
               <div className="space-y-1.5">
                 {SUGGESTIONS.map((s) => (
