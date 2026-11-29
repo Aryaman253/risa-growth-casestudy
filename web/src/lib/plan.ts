@@ -41,7 +41,7 @@ export interface Scenario {
   /** entries per minute through one Gymkhana entry point (QR scan + bag check; ID already verified at the Main Gate) */
   gymkhanaPointThroughputPerMin?: number;
   /** Full two-day programme — concerts are one part of it. */
-  programme?: { name: string; when: string; where: string; artistFee: string; why: string }[];
+  programme?: { name: string; when: string; where: string; artistFee: string; why: string; blurb?: string }[];
 }
 
 // `lanes` = number of entry points of that type (each point is one orderly queue).
@@ -55,12 +55,12 @@ export const ENTRY_POINTS_EXTENDED: NonNullable<Scenario["gymkhanaEntryPoints"]>
 
 
 export const PROGRAMME: NonNullable<Scenario["programme"]> = [
-  { name: "Night concerts (2 nights)", when: "Day 1 & Day 2, ~19:00–22:30", where: "Gymkhana grounds", artistFee: "₹2–5L per act per night (paid)", why: "Peak draw; drives registrations and paid adult passes" },
-  { name: "Competitions: dance, music, drama, fashion, quizzing, debate", when: "Both days, daytime", where: "Convocation Hall, LT/LCH, SAC, OAT (hard cap)", artistFee: "Participants self-funded; prize pool sponsored", why: "Brings college contingents (the CL programme) and their supporters" },
-  { name: "Workshops & talks", when: "Both days", where: "Lecture halls", artistFee: "Speakers/artists at their own expense", why: "Daytime reason to come; registrations from serious-interest students" },
-  { name: "Wall art & live art installations", when: "Both days", where: "Around SAC / main walkways", artistFee: "Artists at their own expense (materials budgeted)", why: "Instagrammable campus; creator content; walk-in pull" },
-  { name: "Stand-up, open mic, informals & gaming", when: "Both days, afternoon", where: "OAT / SAC lawns", artistFee: "Performers at their own expense", why: "Keeps day visitors on campus until the concert" },
-  { name: "Food court, flea market & brand stalls", when: "Both days", where: "Near Gymkhana / SAC", artistFee: "n/a — stall rental revenue", why: "Revenue + sponsor activation; dwell time" },
+  { name: "Night concerts (2 nights)", blurb: "Two nights of live music at the Gymkhana grounds — an opener, then the headliner.", when: "Day 1 & Day 2, ~19:00–22:30", where: "Gymkhana grounds", artistFee: "₹2–5L per act per night (paid)", why: "Peak draw; drives registrations and paid adult passes" },
+  { name: "Competitions: dance, music, drama, fashion, quizzing, debate", blurb: "Bring your crew and compete with colleges from across India. Prizes for every category.", when: "Both days, daytime", where: "Convocation Hall, LT/LCH, SAC, OAT (hard cap)", artistFee: "Participants self-funded; prize pool sponsored", why: "Brings college contingents (the CL programme) and their supporters" },
+  { name: "Workshops & talks", blurb: "Hands-on sessions and talks by artists, creators and builders.", when: "Both days", where: "Lecture halls", artistFee: "Speakers/artists at their own expense", why: "Daytime reason to come; registrations from serious-interest students" },
+  { name: "Wall art & live art installations", blurb: "Watch artists paint the campus live — and find the best photo spots.", when: "Both days", where: "Around SAC / main walkways", artistFee: "Artists at their own expense (materials budgeted)", why: "Instagrammable campus; creator content; walk-in pull" },
+  { name: "Stand-up, open mic, informals & gaming", blurb: "Comedy, open mic and fun informal games to fill your afternoons.", when: "Both days, afternoon", where: "OAT / SAC lawns", artistFee: "Performers at their own expense", why: "Keeps day visitors on campus until the concert" },
+  { name: "Food court, flea market & brand stalls", blurb: "Street food, indie stalls and brand pop-ups between events.", when: "Both days", where: "Near Gymkhana / SAC", artistFee: "n/a — stall rental revenue", why: "Revenue + sponsor activation; dwell time" },
 ];
 
 const SEG_COMMON = {

@@ -28,3 +28,11 @@ body {
 .tabular { font-variant-numeric: tabular-nums; }
 .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
 .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+@keyframes mascot-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes mascot-blink { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(0.1) } }
+@keyframes mascot-ping { 0% { transform: scale(1); opacity: .55 } 100% { transform: scale(1.6); opacity: 0 } }
+.mascot-bob { animation: mascot-bob 3.2s ease-in-out infinite; }
+.mascot-eye { animation: mascot-blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
+.mascot-ping { animation: mascot-ping 2.4s cubic-bezier(0,0,.2,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .mascot-bob, .mascot-eye, .mascot-ping { animation: none; } }

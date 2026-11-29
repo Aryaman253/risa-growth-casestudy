@@ -11,7 +11,7 @@ interface M {
   question?: string;
 }
 
-export function HelpChat({ suggestions }: { suggestions: string[] }) {
+export function HelpChat({ suggestions, embedded = false }: { suggestions: string[]; embedded?: boolean }) {
   const [msgs, setMsgs] = useState<M[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,8 +43,9 @@ export function HelpChat({ suggestions }: { suggestions: string[] }) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="max-h-[60vh] min-h-[240px] space-y-3 overflow-y-auto p-4 text-sm">
+    <div className={clsx(embedded ? "flex min-h-0 flex-1 flex-col" : "rounded-2xl border border-slate-200 bg-white shadow-sm")}>
+      <div className={clsx("space-y-3 overflow-y-auto p-4 text-sm", embedded ? "min-h-0 flex-1" : "max-h-[60vh] min-h-[240px]")}>
+        {embedded && msgs.length === 0 && <p className="text-xs text-slate-500">Hi! I&apos;m Cupa. Ask me about passes, verification, entry, events, accommodation or the night concerts.</p>}
         {msgs.length === 0 && (
           <div className="flex flex-wrap gap-2">
             {suggestions.map((s) => (

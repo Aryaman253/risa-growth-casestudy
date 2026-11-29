@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Check, ChevronDown, ChevronRight, Loader2, Send, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Loader2, Send } from "lucide-react";
 import { api } from "@/lib/client-api";
 
 export interface Proposal {
@@ -127,7 +127,7 @@ function Trace({ trace }: { trace: ToolTrace[] }) {
   );
 }
 
-export function Copilot({ open, onClose, asOf }: { open: boolean; onClose: () => void; asOf: string }) {
+export function CoraChat({ asOf }: { asOf: string }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -157,27 +157,15 @@ export function Copilot({ open, onClose, asOf }: { open: boolean; onClose: () =>
   };
 
   return (
-    <div className={clsx("fixed inset-0 z-40", open ? "pointer-events-auto" : "pointer-events-none")}>
-      <div className={clsx("absolute inset-0 bg-slate-900/20 transition-opacity", open ? "opacity-100" : "opacity-0")} onClick={onClose} />
-      <aside className={clsx("absolute right-0 top-0 flex h-full w-full max-w-[460px] flex-col border-l border-line bg-panel shadow-2xl transition-transform", open ? "translate-x-0" : "translate-x-full")}>
-        <header className="flex items-center justify-between border-b border-line px-4 py-3">
-          <div>
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <Bot size={16} className="text-brand" /> Cora <span className="font-normal text-muted">· staff growth copilot</span>
-            </div>
-            <div className="text-xs text-muted">Answers from live campaign data as of {asOf} (end of day IST)</div>
-          </div>
-          <div className="flex items-center gap-1">
-            {msgs.length > 0 && (
-              <button onClick={() => setMsgs([])} className="rounded px-2 py-1 text-xs text-muted hover:bg-slate-100">
-                New chat
-              </button>
-            )}
-            <button onClick={onClose} className="rounded p-1 hover:bg-slate-100">
-              <X size={18} />
-            </button>
-          </div>
-        </header>
+    <>
+      <div className="flex items-center justify-between border-b border-line px-4 py-1.5 text-[11px] text-muted">
+        <span>Live data as of {asOf} (end of day IST)</span>
+        {msgs.length > 0 && (
+          <button onClick={() => setMsgs([])} className="rounded px-2 py-0.5 hover:bg-slate-100">
+            New chat
+          </button>
+        )}
+      </div>
         <div className="scroll-thin flex-1 space-y-3 overflow-y-auto p-4 text-sm">
           {msgs.length === 0 && (
             <div className="space-y-3">
@@ -228,7 +216,6 @@ export function Copilot({ open, onClose, asOf }: { open: boolean; onClose: () =>
             <Send size={16} />
           </button>
         </form>
-      </aside>
-    </div>
+    </>
   );
 }

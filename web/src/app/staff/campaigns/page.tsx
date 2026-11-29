@@ -46,7 +46,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
                 return (
                   <tr key={c.campaign_id} className="border-b border-line last:border-0 hover:bg-slate-50">
                     <td className="py-2 pr-3">
-                      <Link href={`/campaigns/${c.campaign_id}?asOf=${asOf}`} className="font-medium text-ink hover:text-brand">
+                      <Link href={`/staff/campaigns/${c.campaign_id}?asOf=${asOf}`} className="font-medium text-ink hover:text-brand">
                         {c.campaign_name}
                       </Link>
                       <div className="text-xs text-muted">

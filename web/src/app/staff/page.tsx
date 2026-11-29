@@ -64,7 +64,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             ))}
           </ul>
           <div className="mt-4 text-xs text-muted">
-            <Link className="text-brand hover:underline" href={`/decisions?asOf=${asOf}`}>
+            <Link className="text-brand hover:underline" href={`/staff/decisions?asOf=${asOf}`}>
               Open decision board →
             </Link>
           </div>
@@ -136,7 +136,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             <li>Visitors by day: {Object.entries(T.visitors_by_day).map(([k, v]) => `${fmtDate(k)} ${num(v)}`).join(" · ") || "—"}; both days: {num(T.both_days_visitors)}.</li>
             <li>Vendor credits netted off spend: {inr(T.spend_credits)}.</li>
           </ul>
-          <Link href={`/data?asOf=${asOf}`} className="mt-3 inline-block text-xs text-brand hover:underline">
+          <Link href={`/staff/data?asOf=${asOf}`} className="mt-3 inline-block text-xs text-brand hover:underline">
             All metric definitions →
           </Link>
         </Card>

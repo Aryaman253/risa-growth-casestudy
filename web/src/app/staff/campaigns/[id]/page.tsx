@@ -39,7 +39,7 @@ export default async function CampaignDetail({ params, searchParams }: { params:
         }
         right={
           <div className="flex gap-2">
-            <Link href={`/campaigns?asOf=${asOf}`} className="rounded-md px-3 py-1.5 text-sm text-muted hover:bg-slate-100">
+            <Link href={`/staff/campaigns?asOf=${asOf}`} className="rounded-md px-3 py-1.5 text-sm text-muted hover:bg-slate-100">
               ← All campaigns
             </Link>
             {mode === "database" && (

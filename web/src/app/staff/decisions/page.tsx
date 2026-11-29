@@ -40,7 +40,7 @@ export default async function DecisionsPage({ searchParams }: { searchParams: Pr
               <div className="space-y-2">
                 {items.map((c) => (
                   <div key={c.campaign_id} className="rounded-lg border border-line bg-white p-2.5 text-xs shadow-sm">
-                    <Link href={`/campaigns/${c.campaign_id}?asOf=${asOf}`} className="text-sm font-medium hover:text-brand">
+                    <Link href={`/staff/campaigns/${c.campaign_id}?asOf=${asOf}`} className="text-sm font-medium hover:text-brand">
                       {c.campaign_name}
                     </Link>
                     <div className="mt-0.5 text-muted">

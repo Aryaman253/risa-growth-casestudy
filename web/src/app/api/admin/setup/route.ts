@@ -1,5 +1,5 @@
 import { dbStatus, seedFromSource } from "@/lib/db/repo";
-import { actorOf, handle } from "@/lib/route";
+import { handle, staffActor } from "@/lib/route";
 
 export const maxDuration = 60;
 
@@ -11,7 +11,7 @@ export async function GET() {
 export async function POST(req: Request) {
   return handle(async () => {
     const body = await req.json().catch(() => ({}));
-    await seedFromSource(actorOf(req), !!body.resetTasks);
+    await seedFromSource(await staffActor(), !!body.resetTasks);
     return { ok: true, status: await dbStatus() };
   });
 }

@@ -3,17 +3,18 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { BarChart3, Bot, ClipboardList, Database, Gauge, LifeBuoy, Map, Megaphone } from "lucide-react";
-import { Copilot } from "./Copilot";
+import type { ReactNode } from "react";
+import { BarChart3, ClipboardList, Database, Gauge, Home, LogOut, Map, Megaphone } from "lucide-react";
+import { CoraChat } from "./Copilot";
+import { ChatDock } from "./ChatDock";
 
 const NAV = [
-  { href: "/", label: "Overview", icon: Gauge },
-  { href: "/campaigns", label: "Campaigns", icon: Megaphone },
-  { href: "/decisions", label: "Decisions", icon: BarChart3 },
-  { href: "/tasks", label: "Tasks", icon: ClipboardList },
-  { href: "/plan", label: "2027 Plan", icon: Map },
-  { href: "/data", label: "Data & Audit", icon: Database },
+  { href: "/staff", label: "Overview", icon: Gauge },
+  { href: "/staff/campaigns", label: "Campaigns", icon: Megaphone },
+  { href: "/staff/decisions", label: "Decisions", icon: BarChart3 },
+  { href: "/staff/tasks", label: "Tasks", icon: ClipboardList },
+  { href: "/staff/plan", label: "2027 Plan", icon: Map },
+  { href: "/staff/data", label: "Data & Audit", icon: Database },
 ];
 
 const PRESETS = [
@@ -24,21 +25,12 @@ const PRESETS = [
   { label: "Final", date: "2025-04-20" },
 ];
 
-const TEAM = ["Aryaman Pillai", "Meera Iyer", "Arjun Verma", "Nisha Rao", "Dev Malhotra", "Riya Kapoor", "Kabir Shah"];
-
-export function Shell({ children, mode }: { children: ReactNode; mode: string }) {
+export function Shell({ children, mode, user }: { children: ReactNode; mode: string; user: { name: string; email: string } }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
   const asOf = params.get("asOf") ?? "2025-04-20";
-  const [actor, setActor] = useState("Aryaman Pillai");
-  const [chatOpen, setChatOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      setActor(localStorage.getItem("gc_actor") || "Aryaman Pillai");
-    } catch {}
-  }, []);
+  const showAsOf = !pathname.startsWith("/staff/plan");
 
   const setAsOf = (d: string) => {
     const p = new URLSearchParams(params.toString());
@@ -46,79 +38,79 @@ export function Shell({ children, mode }: { children: ReactNode; mode: string })
     router.push(`${pathname}?${p.toString()}`);
   };
   const withAsOf = (href: string) => `${href}?asOf=${asOf}`;
-
-  if (pathname.startsWith("/help")) return <>{children}</>;
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  };
 
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-line bg-panel md:flex">
-        <div className="border-b border-line px-4 py-4">
-          <div className="text-sm font-bold tracking-tight">CampusFest Growth Center</div>
-          <div className="text-xs text-muted">IIT Bombay · Attendee growth</div>
-        </div>
+        {/* h-14 matches the top bar so both header rows line up */}
+        <Link href="/staff" className="flex h-14 shrink-0 flex-col justify-center border-b border-line px-4">
+          <div className="text-sm font-bold leading-tight tracking-tight">CampusFest Growth Center</div>
+          <div className="text-[11px] leading-tight text-muted">IIT Bombay · Attendee growth</div>
+        </Link>
         <nav className="flex-1 space-y-0.5 p-2">
           {NAV.map((n) => {
-            const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
+            const active = n.href === "/staff" ? pathname === "/staff" : pathname.startsWith(n.href);
             return (
               <Link key={n.href} href={withAsOf(n.href)} className={clsx("flex items-center gap-2 rounded-lg px-3 py-2 text-sm", active ? "bg-indigo-50 font-medium text-indigo-700" : "text-slate-600 hover:bg-slate-50")}>
                 <n.icon size={16} /> {n.label}
               </Link>
             );
           })}
-          <a href="/help" target="_blank" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">
-            <LifeBuoy size={16} /> Cupa · visitor bot ↗
-          </a>
+          <Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">
+            <Home size={16} /> Public site
+          </Link>
         </nav>
         <div className="border-t border-line p-3 text-xs text-muted">
-          <div className="mb-1">Acting as</div>
-          <select
-            value={actor}
-            onChange={(e) => {
-              setActor(e.target.value);
-              try {
-                localStorage.setItem("gc_actor", e.target.value);
-              } catch {}
-            }}
-            className="w-full rounded-md border border-line bg-white px-2 py-1 text-xs text-ink"
-          >
-            {TEAM.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-          <div className="mt-2">
+          <div className="font-medium text-ink">{user.name}</div>
+          <div className="truncate">{user.email}</div>
+          <div className="mt-1">
             Data: <span className={mode === "database" ? "text-emerald-700" : "text-amber-700"}>{mode === "database" ? "live database" : "read-only source"}</span>
           </div>
+          <button onClick={logout} className="mt-2 flex items-center gap-1 rounded-md border border-line px-2 py-1 text-xs text-slate-700 hover:bg-slate-50">
+            <LogOut size={12} /> Log out
+          </button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-panel/95 px-4 py-2 backdrop-blur">
-          <div className="flex items-center gap-2 md:hidden">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 overflow-x-auto border-b border-line bg-panel/95 px-4 backdrop-blur">
+          <div className="flex items-center gap-1 md:hidden">
             {NAV.map((n) => (
               <Link key={n.href} href={withAsOf(n.href)} className="rounded p-1.5 text-slate-600 hover:bg-slate-100" title={n.label}>
                 <n.icon size={16} />
               </Link>
             ))}
           </div>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-muted">Data as of</span>
-            <input type="date" value={asOf} min="2025-01-15" max="2025-04-20" onChange={(e) => e.target.value && setAsOf(e.target.value)} className="rounded-md border border-line px-2 py-1 text-xs" />
-            <span className="text-muted">end of day IST</span>
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {PRESETS.map((p) => (
-              <button key={p.date} onClick={() => setAsOf(p.date)} className={clsx("rounded-full px-2.5 py-1 text-xs", asOf === p.date ? "bg-ink text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200")}>
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <button onClick={() => setChatOpen(true)} className="ml-auto flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
-            <Bot size={16} /> Cora
-          </button>
+          {showAsOf ? (
+            <>
+              <div className="flex shrink-0 items-center gap-2 text-xs">
+                <span className="font-medium text-muted">Data as of</span>
+                <input type="date" value={asOf} min="2025-01-15" max="2025-04-20" onChange={(e) => e.target.value && setAsOf(e.target.value)} className="rounded-md border border-line px-2 py-1 text-xs" />
+                <span className="hidden text-muted lg:inline">end of day IST</span>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                {PRESETS.map((p) => (
+                  <button key={p.date} onClick={() => setAsOf(p.date)} className={clsx("rounded-full px-2.5 py-1 text-xs", asOf === p.date ? "bg-ink text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200")}>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="text-xs text-muted">CampusFest 2027 plan · IIT Bombay · 10–11 April 2027</div>
+          )}
+          <div className="ml-auto hidden shrink-0 text-xs text-muted sm:block">Ask Cora (bottom-right) about any number on this page</div>
         </header>
-        <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 pb-28 md:p-6 md:pb-28">{children}</main>
       </div>
-      <Copilot open={chatOpen} onClose={() => setChatOpen(false)} asOf={asOf} />
+      <ChatDock who="cora" title="Cora" subtitle="Staff growth copilot · grounded in live campaign data">
+        <CoraChat asOf={asOf} />
+      </ChatDock>
     </div>
   );
 }

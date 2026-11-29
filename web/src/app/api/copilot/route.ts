@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getRaw, getSavedPlan, listTasks } from "@/lib/db/repo";
 import { runCopilot } from "@/lib/copilot/run";
-import { handle } from "@/lib/route";
+import { handle, staffActor } from "@/lib/route";
 import { parseAsOf } from "@/lib/context";
 
 export const maxDuration = 60;
@@ -13,6 +13,7 @@ const S = z.object({
 
 export async function POST(req: Request) {
   return handle(async () => {
+    await staffActor();
     const b = S.parse(await req.json());
     const { raw } = await getRaw();
     const tasks = (await listTasks()).map((t) => ({ ...t, created_at: undefined, updated_at: undefined }));

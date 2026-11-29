@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { addTargetVersion } from "@/lib/db/repo";
-import { actorOf, handle } from "@/lib/route";
+import { handle, staffActor } from "@/lib/route";
 
 const S = z.object({
   effective_at: z.string(),
@@ -13,7 +13,7 @@ const S = z.object({
 
 export async function POST(req: Request) {
   return handle(async () => {
-    await addTargetVersion(S.parse(await req.json()), actorOf(req));
+    await addTargetVersion(S.parse(await req.json()), await staffActor());
     return { ok: true };
   });
 }
