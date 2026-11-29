@@ -4,18 +4,31 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LogOut } from "lucide-react";
 
-/** Confirmation before logging out. "No, keep exploring" is the highlighted, focused choice. */
-export function LogoutDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+/**
+ * Confirmation before logging out.
+ * Attendees: "No, keep exploring" is the highlighted default. Staff: a plain Yes / No with Yes highlighted.
+ */
+export function LogoutDialog({ open, onClose, variant = "attendee" }: { open: boolean; onClose: () => void; variant?: "attendee" | "staff" }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const keepRef = useRef<HTMLButtonElement>(null);
+  const yesRef = useRef<HTMLButtonElement>(null);
+  const staff = variant === "staff";
   useEffect(() => {
     if (!open) return;
-    keepRef.current?.focus();
+    (staff ? yesRef : keepRef).current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, staff]);
+  const logout = async () => {
+    setBusy(true);
+    await fetch("/api/auth/logout", { method: "POST" });
+    onClose();
+    setBusy(false);
+    router.push("/");
+    router.refresh();
+  };
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="logout-title">
@@ -26,24 +39,25 @@ export function LogoutDialog({ open, onClose }: { open: boolean; onClose: () => 
         <h2 id="logout-title" className="mt-3 text-base font-semibold text-slate-900">
           Log out?
         </h2>
-        <div className="mt-4 grid gap-2">
-          <button ref={keepRef} onClick={onClose} className="rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white ring-2 ring-slate-900 ring-offset-2">
-            No, keep exploring
-          </button>
-          <button
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              await fetch("/api/auth/logout", { method: "POST" });
-              onClose();
-              router.push("/");
-              router.refresh();
-            }}
-            className="rounded-xl py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-50"
-          >
-            {busy ? "Logging out…" : "Yes, log out"}
-          </button>
-        </div>
+        {staff ? (
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button ref={keepRef} onClick={onClose} className="rounded-xl border border-slate-200 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+              No
+            </button>
+            <button ref={yesRef} disabled={busy} onClick={logout} className="rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white ring-2 ring-slate-900 ring-offset-2">
+              {busy ? "…" : "Yes"}
+            </button>
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-2">
+            <button ref={keepRef} onClick={onClose} className="rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white ring-2 ring-slate-900 ring-offset-2">
+              No, keep exploring
+            </button>
+            <button disabled={busy} onClick={logout} className="rounded-xl py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-50">
+              {busy ? "Logging out…" : "Yes, log out"}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

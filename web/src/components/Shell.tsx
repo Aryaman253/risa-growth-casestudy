@@ -254,7 +254,7 @@ export function Shell({ children, mode, user }: { children: ReactNode; mode: str
         </aside>
       </div>
 
-      <LogoutDialog open={confirmLogout} onClose={() => setConfirmLogout(false)} />
+      <LogoutDialog variant="staff" open={confirmLogout} onClose={() => setConfirmLogout(false)} />
       <BottomIsland items={ISLAND[track]} tone={track === "sponsors" ? "emerald" : "indigo"} suffix={`?asOf=${asOf}`} />
       <ChatDock who="cora" title="Cora" subtitle="Staff growth copilot · grounded in live data">
         <CoraChat asOf={asOf} />

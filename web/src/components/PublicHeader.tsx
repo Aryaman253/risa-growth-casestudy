@@ -51,7 +51,7 @@ export async function PublicHeader() {
               <Link href="/staff" className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white sm:px-3.5 sm:text-sm">
                 <LayoutDashboard size={15} /> Growth Center
               </Link>
-              <LogoutButton />
+              <LogoutButton variant="staff" />
             </>
           )}
         </div>
