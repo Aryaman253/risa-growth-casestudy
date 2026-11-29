@@ -75,8 +75,8 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
                   Main Gate lanes (day peak)<br />
                   <b className="text-sm">{r.lanesNeeded}</b> <span className="text-muted">({num(r.peakArrivalsPerMin)}/min)</span>
                   <br />
-                  Gymkhana lanes (night)<br />
-                  <b className={clsx("text-sm", r.gymkhanaLanesPlanned < r.gymkhanaLanesNeeded && "text-rose-600")}>{r.gymkhanaLanesPlanned}</b> <span className="text-muted">planned / {r.gymkhanaLanesNeeded} needed</span>
+                  Gymkhana general entry points (night)<br />
+                  <b className={clsx("text-sm", r.gymkhanaLanesPlanned < r.gymkhanaLanesNeeded && "text-rose-600")}>{r.gymkhanaLanesPlanned}</b> <span className="text-muted">open / {r.gymkhanaLanesNeeded} needed ({num(r.nightArrivalsPerMin)}/min)</span>
                 </div>
                 <div>
                   Marketing ₹/visitor<br />
@@ -201,7 +201,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
         </div>
         <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
           <h3 className="mb-1 text-sm font-semibold">Entry layout</h3>
-          <p className="mb-2 text-[11px] text-muted">Campus entry is only through the IIT Bombay Main Gate. The Gymkhana concert ground has several entry points.</p>
+          <p className="mb-2 text-[11px] text-muted">Campus entry is only through the IIT Bombay Main Gate (ID + QR check). The Gymkhana concert ground has 10 entry points normally (extendable to 14); each is one orderly queue at ~12 entries/min, gates open 2 hours before the show.</p>
           <table className="w-full text-xs">
             <tbody>
               {(plan.base.gymkhanaEntryPoints ?? ENTRY_POINTS).map((e, i) => (
@@ -213,7 +213,7 @@ export function PlanEditor({ initial, canSave, actual2025 }: { initial: Pair; ca
                   </td>
                   <td className="tabular text-right">
                     {e.lanes} / {(plan.stretch.gymkhanaEntryPoints ?? ENTRY_POINTS)[i]?.lanes ?? e.lanes}
-                    <div className="text-[10px] text-muted">lanes base / stretch</div>
+                    <div className="text-[10px] text-muted">points base / stretch</div>
                   </td>
                 </tr>
               ))}

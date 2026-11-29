@@ -129,11 +129,11 @@ Verified final numbers (20 Apr 2025), which match an independent pandas calculat
 | Per day | ~24.9k | ~50.2k |
 | Night concert (Gymkhana, safe capacity ~23k) | ~10k (43%) | ~20k (87%) |
 | Main Gate lanes, day peak (only campus entry; 8 entries/min/lane) | 7 | 14 |
-| Gymkhana night entry lanes, needed / planned (general + VIP + internal) | 12 / 15 | 23 / 23 |
+| Gymkhana general entry points, needed / open (10‑point set‑up = 8 general + VIP + internal; extended 14‑point = 12 general + VIP + internal; ~12 entries/min per point; gates open 2 h early) | 6 / 8 | 12 / 12 |
 | Concert artist fees (₹2–5L per act per night) | ₹13L | ₹17L |
 | Profit (every line is an assumption) | ~₹79L | ~₹1.56 Cr |
 
-**The programme is more than the concerts.** It also includes competitions (dance, music, drama, fashion, quizzing, debate), workshops and talks, live wall art, stand‑up, open mic, informals and gaming, and a food court, flea market and brand stalls. Artists for the non‑concert events come at their own expense; only prizes, hospitality and materials are budgeted. **Entry:** the campus is entered only through the IIT Bombay Main Gate. The Gymkhana concert ground has several entry points, including a paid VIP lane and an unpublicised entry for invited guests.
+**The programme is more than the concerts.** It also includes competitions (dance, music, drama, fashion, quizzing, debate), workshops and talks, live wall art, stand‑up, open mic, informals and gaming, and a food court, flea market and brand stalls. Artists for the non‑concert events come at their own expense; only prizes, hospitality and materials are budgeted. **Entry:** the campus is entered only through the IIT Bombay Main Gate. The Gymkhana concert ground normally has 10 entry points, extendable to 14. Each is one orderly queue, and they include a paid VIP lane and an unpublicised entry for invited guests.
 
 **A key insight from the model:** the headliner upgrade is the cheapest lever. It costs only about ₹4L more but drives most of the stretch, so it is a gated bet with an early signal (the registration spike after the line‑up announcement).
 

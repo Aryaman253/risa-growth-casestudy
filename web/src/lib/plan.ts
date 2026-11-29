@@ -38,16 +38,21 @@ export interface Scenario {
   nightArrivalWindowMin?: number;
   /** Entry points around the Gymkhana grounds (campus entry itself is only via the IIT Bombay Main Gate). */
   gymkhanaEntryPoints?: { name: string; lanes: number; public: boolean; note: string }[];
+  /** entries per minute through one Gymkhana entry point (QR scan + bag check; ID already verified at the Main Gate) */
+  gymkhanaPointThroughputPerMin?: number;
   /** Full two-day programme — concerts are one part of it. */
   programme?: { name: string; when: string; where: string; artistFee: string; why: string }[];
 }
 
+// `lanes` = number of entry points of that type (each point is one orderly queue).
+// Normal set-up: 10 entry points around the Gymkhana (8 general + VIP + VVIP), extendable to 14 (12 general + VIP + VVIP).
 export const ENTRY_POINTS: NonNullable<Scenario["gymkhanaEntryPoints"]> = [
-  { name: "Gymkhana general entry A", lanes: 6, public: true, note: "QR + ID scan; bag check" },
-  { name: "Gymkhana general entry B", lanes: 6, public: true, note: "QR + ID scan; bag check" },
-  { name: "VIP lane (paid VIP pass)", lanes: 2, public: true, note: "Fast-track + front zone" },
+  { name: "General entry points", lanes: 8, public: true, note: "One orderly queue each: QR scan + bag check (ID already checked at the Main Gate)" },
+  { name: "VIP lane (paid VIP pass)", lanes: 1, public: true, note: "Fast-track + front zone" },
   { name: "VVIP entry (crew families, directors/deans, staff guests)", lanes: 1, public: false, note: "INTERNAL ONLY — never published or mentioned to visitors" },
 ];
+export const ENTRY_POINTS_EXTENDED: NonNullable<Scenario["gymkhanaEntryPoints"]> = ENTRY_POINTS.map((e) => (e.name.startsWith("General") ? { ...e, lanes: 12 } : e));
+
 
 export const PROGRAMME: NonNullable<Scenario["programme"]> = [
   { name: "Night concerts (2 nights)", when: "Day 1 & Day 2, ~19:00–22:30", where: "Gymkhana grounds", artistFee: "₹2–5L per act per night (paid)", why: "Peak draw; drives registrations and paid adult passes" },
@@ -126,8 +131,9 @@ export const BASE: Scenario = {
     { name: "Food & merch stall rentals", units: 70, price: 35000, basis: "Assumption: ₹50k local-stall benchmarks (EvePaper) discounted" },
   ],
   nightArrivalShare: 0.8,
-  nightArrivalWindowMin: 90,
+  nightArrivalWindowMin: 120,
   gymkhanaEntryPoints: ENTRY_POINTS,
+  gymkhanaPointThroughputPerMin: 12,
   programme: PROGRAMME,
   costs: [
     { name: "Concert artists (2 nights × headliner + opener)", amount: 1300000, basis: "User insight (IIT-B): concert acts charge ₹2–5L per night. Base: headliner ₹4L + opener ₹2.5L per night × 2 nights. Other-event artists come at their own expense." },
@@ -149,7 +155,7 @@ export const STRETCH: Scenario = {
     { ...BASE.segments[2], addressable: 7000 },
   ],
   walkInShare: 0.08,
-  gymkhanaEntryPoints: ENTRY_POINTS.map((e) => (e.public && e.name.startsWith("Gymkhana general") ? { ...e, lanes: 10 } : e)),
+  gymkhanaEntryPoints: ENTRY_POINTS_EXTENDED,
   revenue: BASE.revenue.map((r) => (r.name.startsWith("Adult") ? { ...r, units: 7000 } : r.name.startsWith("Sponsorship") ? { ...r, price: 9000000 } : r.name.startsWith("VIP") ? { ...r, units: 3000 } : r.name.startsWith("On-campus") ? { ...r, units: 7000 } : r)),
   costs: BASE.costs.map((c) => (c.name.startsWith("Concert artists") ? { ...c, amount: 1700000, basis: "Stretch: bigger headliner at the top of the ₹2–5L band (≈₹5.5L) + ₹3L opener per night × 2" } : c.name.startsWith("Security") ? { ...c, amount: 1500000 } : c.name.startsWith("Accommodation") ? { ...c, amount: 1600000 } : c)),
 };
@@ -199,16 +205,18 @@ export function runPlan(s: Scenario): PlanResult {
   const night = visitsPerDay * s.nightShare;
   const peak = (visitsPerDay * s.peakArrivalShare) / s.peakWindowMin;
   const lanes = Math.ceil(peak / s.laneThroughputPerMin);
-  const nightPerMin = (night * (s.nightArrivalShare ?? 0.8)) / (s.nightArrivalWindowMin ?? 90);
-  const gymNeeded = Math.ceil(nightPerMin / s.laneThroughputPerMin);
-  const gymPlanned = (s.gymkhanaEntryPoints ?? ENTRY_POINTS).reduce((a, e) => a + e.lanes, 0);
+  const nightPerMin = (night * (s.nightArrivalShare ?? 0.8)) / (s.nightArrivalWindowMin ?? 120);
+  // Capacity check on the general entry points only (VIP / VVIP serve small, separate flows).
+  const gymNeeded = Math.ceil(nightPerMin / (s.gymkhanaPointThroughputPerMin ?? 12));
+  const gymPlanned = (s.gymkhanaEntryPoints ?? ENTRY_POINTS).filter((e) => e.name.startsWith("General")).reduce((a, e) => a + e.lanes, 0);
   const mkAtt = s.channels.reduce((a, c) => a + (c.costPerAttendee > 0 ? c.budget / c.costPerAttendee : 0), 0);
   const mkSpend = s.channels.reduce((a, c) => a + c.budget, 0);
   const revenue = s.revenue.reduce((a, r) => a + r.units * r.price, 0);
   const cost = s.costs.reduce((a, c) => a + c.amount, 0);
   const warnings: string[] = [];
   if (night > s.gymkhanaSafeCapacity) warnings.push(`Night crowd ${Math.round(night)} exceeds the Gymkhana safe planning capacity (${s.gymkhanaSafeCapacity}). Needs timed entry or a second screen zone.`);
-  if (gymPlanned < gymNeeded) warnings.push(`Gymkhana entry points have ${gymPlanned} lanes but the night peak needs ~${gymNeeded}. Add lanes or open the ground earlier to spread arrivals.`);
+  if (gymPlanned < gymNeeded) warnings.push(`Gymkhana has ${gymPlanned} general entry points but the night peak needs ~${gymNeeded}. Extend towards 14 points, open the ground earlier, or stagger entry.`);
+  if (gymNeeded > 12) warnings.push(`Night peak needs ${gymNeeded} general entry points — more than the 14-point maximum set-up allows (12 general). Open gates earlier or cap night entry.`);
   if (mkSpend > s.marketingBudget) warnings.push(`Channel budgets (₹${mkSpend}) exceed the marketing budget (₹${s.marketingBudget}).`);
   const adult = s.segments.find((x) => x.key === "adults");
   if (adult && adult.addressable > night * 0.5) warnings.push("Adult passes exceed half of the expected night crowd — check the concert mix.");
