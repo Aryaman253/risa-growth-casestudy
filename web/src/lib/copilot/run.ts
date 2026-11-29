@@ -134,7 +134,7 @@ async function runGemini(messages: ChatMessage[], ctx: ToolContext, sys: string)
 
 /** Optional fallback: Groq's OpenAI-compatible API (free tier) when GROQ_API_KEY is set. */
 async function runGroq(messages: ChatMessage[], ctx: ToolContext, sys: string): Promise<CopilotReply> {
-  const model = process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile";
+  const model = process.env.GROQ_MODEL ?? "openai/gpt-oss-120b";
   const tools = TOOL_DECLARATIONS.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.parametersJsonSchema } }));
   type Msg = { role: string; content: string | null; tool_calls?: { id: string; type: string; function: { name: string; arguments: string } }[]; tool_call_id?: string; name?: string };
   const msgs: Msg[] = [{ role: "system", content: sys }, ...messages.map((m) => ({ role: m.role, content: m.content }))];
