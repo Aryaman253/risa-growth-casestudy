@@ -19,7 +19,7 @@ export async function PublicHeader() {
             <span className="hdr-sub hidden text-[11px] text-slate-500 sm:block">IIT Bombay · 10-11 Apr</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-4 text-sm md:flex">
+        <nav className="hidden items-center gap-4 text-sm md:ml-2.5 md:flex">
           <Link href="/events" className="hdr-link rounded-md px-2.5 py-1.5 text-slate-600 hover:bg-slate-100/20">Events</Link>
           <Link href={s?.role === "attendee" ? "/me" : "/signup"} className="hdr-link rounded-md px-2.5 py-1.5 text-slate-600 hover:bg-slate-100/20">Get pass</Link>
           <Link href="/help" className="hdr-link rounded-md px-2.5 py-1.5 text-slate-600 hover:bg-slate-100/20">Help</Link>
