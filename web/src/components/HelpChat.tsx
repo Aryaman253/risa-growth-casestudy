@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { useState } from "react";
+import { CHAT_KEYS, useSessionState } from "@/lib/useSessionState";
 import { Loader2, Send } from "lucide-react";
 
 interface M {
@@ -12,7 +13,7 @@ interface M {
 }
 
 export function HelpChat({ suggestions, embedded = false }: { suggestions: string[]; embedded?: boolean }) {
-  const [msgs, setMsgs] = useState<M[]>([]);
+  const [msgs, setMsgs] = useSessionState<M[]>(CHAT_KEYS.cupa, []);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<Record<number, boolean>>({});

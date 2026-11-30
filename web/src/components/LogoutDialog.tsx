@@ -27,6 +27,7 @@ export function LogoutDialog({ open, onClose, variant = "attendee" }: { open: bo
     await fetch("/api/auth/logout", { method: "POST" });
     try {
       localStorage.removeItem("cf_greeted_cora"); // Cora greets again after the next login
+      sessionStorage.removeItem("cf_chat_cora"); // and starts a fresh conversation
     } catch {}
     onClose();
     setBusy(false);

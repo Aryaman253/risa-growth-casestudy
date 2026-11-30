@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { CHAT_KEYS, useSessionState } from "@/lib/useSessionState";
 import { Check, ChevronDown, ChevronRight, Loader2, Send } from "lucide-react";
 import { api } from "@/lib/client-api";
 
@@ -139,8 +140,11 @@ function Trace({ trace }: { trace: ToolTrace[] }) {
   );
 }
 
+const stripDrafts = (m: Msg[]) => m.map((x) => (x.proposals?.length ? { ...x, proposals: undefined } : x));
+
 export function CoraChat({ asOf }: { asOf: string }) {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  // Remembered for this browser tab (cleared on logout and by "New chat"). Draft cards are not restored, so they can't be confirmed twice.
+  const [msgs, setMsgs] = useSessionState<Msg[]>(CHAT_KEYS.cora, [], stripDrafts);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [demo, setDemo] = useState<number | null>(null); // index of the next guided-demo step

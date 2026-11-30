@@ -30,7 +30,6 @@ const ISLAND: Record<Track, IslandItem[]> = {
     { href: "/staff/campaigns", label: "Campaigns", icon: Megaphone },
     { href: "/staff/decisions", label: "Decide", icon: BarChart3 },
     { href: "/staff/bets", label: "Bets", icon: Target },
-    { href: "/staff/plan", label: "Plan", icon: Map },
     { href: "/staff/tasks", label: "Tasks", icon: ClipboardList },
   ],
   sponsors: [

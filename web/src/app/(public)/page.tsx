@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Viewport } from "next";
 import { HeroVideo } from "@/components/HeroVideo";
+import { HashScroll } from "@/components/HashScroll";
 import { BedDouble, CalendarDays, Crown, GraduationCap, MapPin, Moon, QrCode, ShieldCheck, Ticket, Users } from "lucide-react";
 import { PRICES } from "@/lib/attendee";
 import { getSession } from "@/lib/auth";
@@ -21,6 +22,7 @@ export default async function Landing() {
   const s = await getSession();
   return (
     <>
+      <HashScroll />
       {/* Full-screen hero; the header floats over it until you scroll */}
       {/* Pulled up by the full header height (56px + 1px border); fills the visible viewport plus a small overhang on phones (padding grows by the same amount, so content does not move) */}
       <section className="relative -mt-[57px] flex items-end overflow-hidden bg-slate-950 text-white [min-height:calc(var(--app-h,100dvh)+26px)] md:[min-height:calc(var(--app-h,100dvh)+2px)] md:items-center">
@@ -105,7 +107,7 @@ export default async function Landing() {
       </section>
 
       {/* Getting in */}
-      <section id="entry" className="bg-slate-50 py-14">
+      <section id="entry" className="scroll-mt-14 bg-slate-50 py-14">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="text-3xl font-black tracking-tight">Getting in</h2>
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -130,7 +132,7 @@ export default async function Landing() {
       </section>
 
       {/* Passes */}
-      <section id="passes" className="mx-auto max-w-6xl px-4 py-14">
+      <section id="passes" className="mx-auto max-w-6xl scroll-mt-14 px-4 py-14">
         <h2 className="text-3xl font-black tracking-tight">Passes</h2>
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
