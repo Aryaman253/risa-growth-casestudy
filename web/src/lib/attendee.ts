@@ -13,6 +13,9 @@ export async function getAttendee(uid: number) {
   return {
     user: u[0],
     passes: passes.map((p) => ({ id: Number(p.id), kind: String(p.kind), code: String(p.code), status: String(p.status), amount_inr: Number(p.amount_inr), qr: passQrPayload(String(p.code), uid) })),
-    accommodation: stays,
+    accommodation: stays.map((b) => {
+      const code = `CF27-STAY-${String(b.id).padStart(5, "0")}`;
+      return { id: Number(b.id), nights: Number(b.nights), check_in: String(b.check_in), amount_inr: Number(b.amount_inr), status: String(b.status), allocation: b.allocation == null ? null : String(b.allocation), created_at: b.created_at as Date, code, qr: passQrPayload(code, uid) };
+    }),
   };
 }

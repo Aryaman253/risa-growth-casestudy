@@ -19,6 +19,11 @@ export default async function MyPass() {
   const u = a.user;
   const kinds = new Set(a.passes.map((p) => String(p.kind)));
   const pending = u.verification === "pending";
+  const hasStay = a.accommodation.some((b) => b.status === "confirmed");
+  // Only offer what the attendee doesn't have yet; hide the section when nothing is left to add.
+  const offerNight = u.attendee_type === "adult" && !kinds.has("night_concert");
+  const offerVip = !kinds.has("vip");
+  const offerStay = u.attendee_type === "student" && !hasStay;
   return (
     <div className="space-y-6">
       {pending && (
@@ -56,26 +61,33 @@ export default async function MyPass() {
         )}
       </div>
 
+      {(offerNight || offerVip || offerStay) && (
       <div className="rounded-2xl border border-slate-200 p-5">
         <h2 className="font-semibold">Add-ons</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          {u.attendee_type === "adult" && (
+          {offerNight && (
             <div className="rounded-xl bg-slate-50 p-4">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Moon size={15} /> Night-concert pass · ₹{PRICES.night_concert}/night
               </div>
               <p className="mt-1 text-xs text-slate-600">Required for non-students at the Gymkhana concerts.</p>
-              <div className="mt-3">{kinds.has("night_concert") ? <span className="text-xs font-semibold text-emerald-700">✓ Added</span> : <ActionButton path="/api/me/pass" body={{ kind: "night_concert" }} label={`Buy · ₹${PRICES.night_concert} (demo, no charge)`} confirmText="Demo purchase: no real payment is taken. Continue?" />}</div>
+              <div className="mt-3">
+                <ActionButton path="/api/me/pass" body={{ kind: "night_concert" }} label={`Buy · ₹${PRICES.night_concert} (demo, no charge)`} confirmText="Demo purchase: no real payment is taken. Continue?" />
+              </div>
             </div>
           )}
-          <div className="rounded-xl bg-slate-50 p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold">
-              <Crown size={15} /> VIP pass · ₹{PRICES.vip}
+          {offerVip && (
+            <div className="rounded-xl bg-slate-50 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <Crown size={15} /> VIP pass · ₹{PRICES.vip}
+              </div>
+              <p className="mt-1 text-xs text-slate-600">Dedicated VIP entry lane at the Gymkhana and the front zone.</p>
+              <div className="mt-3">
+                <ActionButton path="/api/me/pass" body={{ kind: "vip" }} label={`Upgrade · ₹${PRICES.vip} (demo, no charge)`} confirmText="Demo purchase: no real payment is taken. Continue?" />
+              </div>
             </div>
-            <p className="mt-1 text-xs text-slate-600">Dedicated VIP entry lane at the Gymkhana and the front zone.</p>
-            <div className="mt-3">{kinds.has("vip") ? <span className="text-xs font-semibold text-emerald-700">✓ Added</span> : <ActionButton path="/api/me/pass" body={{ kind: "vip" }} label={`Upgrade · ₹${PRICES.vip} (demo, no charge)`} confirmText="Demo purchase: no real payment is taken. Continue?" />}</div>
-          </div>
-          {u.attendee_type === "student" && (
+          )}
+          {offerStay && (
             <div className="rounded-xl bg-slate-50 p-4">
               <div className="text-sm font-semibold">Coming from outside Mumbai?</div>
               <p className="mt-1 text-xs text-slate-600">On-campus accommodation for two nights.</p>
@@ -86,6 +98,7 @@ export default async function MyPass() {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

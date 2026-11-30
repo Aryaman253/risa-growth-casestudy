@@ -21,9 +21,10 @@ export async function PublicHeader() {
         </Link>
         <nav className="hidden items-center gap-1 text-sm md:flex">
           <Link href="/events" className="hdr-link rounded-md px-2.5 py-1.5 text-slate-600 hover:bg-slate-100/20">Events</Link>
-          <Link href="/#passes" className="hdr-link rounded-md px-2.5 py-1.5 text-slate-600 hover:bg-slate-100/20">Passes</Link>
-          <Link href="/#entry" className="hdr-link rounded-md px-2.5 py-1.5 text-slate-600 hover:bg-slate-100/20">Getting in</Link>
           <Link href="/help" className="hdr-link rounded-md px-2.5 py-1.5 text-slate-600 hover:bg-slate-100/20">Help</Link>
+          <Link href={s?.role === "attendee" ? "/me" : "/signup"} className="ml-1 flex items-center gap-1.5 rounded-full border border-orange-300 bg-orange-50/90 px-3 py-1 font-semibold text-orange-700 hover:bg-orange-100">
+            <Ticket size={14} /> Get pass
+          </Link>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           {!s && (
